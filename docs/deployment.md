@@ -62,6 +62,13 @@ location = /assets/Andile_Mbele_Resume.pdf {
     return 301 /assets/Andile_Mbele.pdf;
 }
 
+# Email-signature headshot. Its URL never changes, so it must not be immutable.
+# An exact match wins over the regex block below.
+location = /headshot.jpg {
+    add_header Cache-Control "public, max-age=86400";
+    include /etc/nginx/snippets/andilembele-headers.conf;
+}
+
 location ~* \.(jpg|jpeg|png|gif|webp|ico|css|js|svg|pdf)$ {
     expires 1y;
     add_header Cache-Control "public, immutable";
