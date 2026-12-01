@@ -19,6 +19,7 @@ await mkdir(new URL('blog/',out),{recursive:true});
 await cp(new URL('assets/',source),new URL('assets/',out),{recursive:true});
 await cp(new URL('styles.css',source),new URL('styles.css',out));
 await cp(new URL('theme-init.js',source),new URL('theme-init.js',out));
+await cp(new URL('headshot.jpg',source),new URL('headshot.jpg',out));
 await cp(new URL('blog/blog.css',source),new URL('blog/blog.css',out));
 await build({entryPoints:[fileURLToPath(new URL('../src/client/main.js',source))],outfile:fileURLToPath(new URL('site.js',out)),bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,logLevel:'warning'});
 await build({entryPoints:[fileURLToPath(new URL('blog/app.js',source))],outfile:fileURLToPath(new URL('blog/cloud-app.js',out)),bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,define:esbuildDefines()});
