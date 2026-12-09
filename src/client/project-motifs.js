@@ -26,7 +26,7 @@ function echofind(b) {
 
 // VAIP / NetScout-RS: a subnet of hosts. Hover runs the scan: hosts it has passed turn ink, open ports show, one is flagged.
 function netscout(b) {
-  const columns = Math.max(6, Math.floor((0.88 * b.aspect) / 0.16));
+  const columns = Math.max(6, Math.min(24, Math.floor((0.88 * b.aspect) / 0.2)));
   const step = (0.88 * b.aspect) / columns;
   const scan = 0.06 * b.aspect + step * Math.floor(columns * 0.62) + step / 2;
   const random = seeded(23);

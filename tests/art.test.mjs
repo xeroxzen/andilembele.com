@@ -68,3 +68,16 @@ test('roles and featured projects name images, and pages draw them', async () =>
   assert.ok(listing.includes('class="card-art js-only" data-art='), 'the gallery view draws images');
   assert.doesNotMatch(board, /data-art=/, 'board cards keep their icons');
 });
+
+test('project pages open with their image and facts, and link on with the neighbours\' images', async () => {
+  const { projects } = await loadContent();
+  for (const [index, p] of projects.entries()) {
+    const page = await readFile(new URL(`../out/projects/${p.slug}/index.html`, import.meta.url), 'utf8');
+    assert.ok(page.includes(`<figure class="project-art js-only"><canvas data-art="${p.art}" aria-hidden="true"></canvas></figure>`), `${p.slug}: banner`);
+    assert.match(page, /<dl class="project-facts">.*?<dt>Domain<\/dt>/, `${p.slug}: facts`);
+    assert.equal(page.includes('<dt>Stack</dt>'), p.stack.length > 0, `${p.slug}: Stack shows only when there is one`);
+    assert.doesNotMatch(page, /class="empty"|>Empty</, `${p.slug}: no empty facts`);
+    const next = projects[(index + 1) % projects.length];
+    assert.ok(page.includes(`<a class="pager-card" href="/projects/${next.slug}/"><canvas class="card-art js-only" data-art="${next.art}"`), `${p.slug}: next card`);
+  }
+});
