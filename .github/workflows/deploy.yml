@@ -132,7 +132,7 @@ jobs:
           smoke_file=$(mktemp)
           curl --fail --silent --show-error --retry 5 --retry-all-errors \
             --output "$smoke_file" "$DEPLOY_URL"
-          grep -Fq "Andile Jaden Mbele" "$smoke_file"
+          grep -Fq "Andile Mbele" "$smoke_file"
 
       - name: Check out subscriber notifier
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

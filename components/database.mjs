@@ -45,7 +45,7 @@ function galleryView(items) {
 function boardView(config, items) {
   const columns = config.groups.map((group) => {
     const members = items.filter((item) => (item.group || config.emptyGroup) === group);
-    const cards = members.map((item) => `<li ${itemAttrs(item)}>${galleryCard(item)}</li>`).join('');
+    const cards = members.map((item) => `<li ${itemAttrs(item)}>${galleryCard(item, { art: false })}</li>`).join('');
     return `<section class="board-column" aria-label="${e(group)}"><h3 class="board-title">${e(group)} <span class="board-count">${members.length}</span></h3><ul class="board-cards">${cards}</ul></section>`;
   });
   return `<div class="board">${columns.join('')}</div>`;

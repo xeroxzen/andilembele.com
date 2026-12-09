@@ -9,7 +9,7 @@ import { designPage } from './design.mjs';
 
 // One function per page. Each returns { path, title, description, current, main, card } and never touches the file system.
 
-const NAME = 'Andile Jaden Mbele';
+const NAME = 'Andile Mbele';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LATEST_POSTS = 4;
 const LOG_MONTHS = 12;
@@ -86,7 +86,7 @@ function shippingLog({ shipped }, { posts, prerendered, today }) {
 }
 
 function projectCard(p) {
-  return { title: p.title, href: `/projects/${p.slug}/`, icon: p.icon, summary: p.summary, tags: [p.domain, ...p.stack], group: p.status, props: props([p.status, p.domain]), cells: { status: prop(p.status), domain: prop(p.domain), stack: props(p.stack), role: e(p.role ?? ''), year: p.year ? String(p.year) : '' } };
+  return { title: p.title, href: `/projects/${p.slug}/`, icon: p.icon, art: p.art, summary: p.summary, tags: [p.domain, ...p.stack], group: p.status, props: props([p.status, p.domain]), cells: { status: prop(p.status), domain: prop(p.domain), stack: props(p.stack), role: e(p.role ?? ''), year: p.year ? String(p.year) : '' } };
 }
 
 function hero(site) {
@@ -96,8 +96,10 @@ function hero(site) {
   return `<section class="hero" aria-labelledby="hero-title">${person}${title}${text}</section>`;
 }
 
-export function openToBlock(site, { id = 'open-to', heading = 'Roles I am open to', more = { href: '/contact/', label: 'Get in touch' } } = {}) {
-  const cards = site.openTo.map((r) => `<li class="role-card"><h3>${e(r.title)}</h3><p class="role-focus">${e(r.focus)}</p><p class="role-evidence">${e(r.evidence)}</p></li>`).join('');
+export function openToBlock(site, { id = 'open-to', heading = 'Roles I am open to', more = { href: '/contact/', label: 'Get in touch' }, art = false } = {}) {
+  // The image is drawn by /site.js from the motif named in content; without JavaScript the card has no image.
+  const image = (r) => (art ? `<canvas class="role-art js-only" data-art="${e(r.art)}" aria-hidden="true"></canvas>` : '');
+  const cards = site.openTo.map((r) => `<li class="role-card">${image(r)}<h3>${e(r.title)}</h3><p class="role-focus">${e(r.focus)}</p><p class="role-evidence">${e(r.evidence)}</p></li>`).join('');
   return block(sectionHeading(heading, { id, more }) + `<ul class="roles">${cards}</ul>`, { className: 'section' });
 }
 
@@ -110,7 +112,7 @@ export function homePage({ site, projects, shipped }, { posts, prerendered, toda
   const principles = `<ol class="principles">${site.principles.map((p) => `<li class="principle"><h3>${e(p.title)}</h3><p>${e(p.body)}</p>${p.source ? `<p class="principle-source">From <cite>${e(p.source)}</cite></p>` : ''}</li>`).join('')}</ol>`;
   const main = hero(site)
     + block(proof, { className: 'proof-block', label: 'Highlights' })
-    + openToBlock(site)
+    + openToBlock(site, { art: true })
     + block(sectionHeading('Selected work', { id: 'work', more: { href: '/projects/', label: 'All projects' } }) + gallery(featured.map(projectCard)), { className: 'section' })
     + block(sectionHeading('How I think', { id: 'principles', more: { href: '/about/#bookshelf', label: 'The bookshelf' } }) + principles, { className: 'section' })
     + block(sectionHeading('Latest writing', { id: 'writing', more: { href: '/blog/', label: 'All writing' } }) + listView(latestWriting(posts, prerendered)), { className: 'section' });
@@ -129,7 +131,7 @@ export function projectsPage(content, writing) {
     filters: [...domains, ...[...used].sort((a, b) => a.localeCompare(b))], filterLabel: 'Filter by domain or stack',
   };
   const main = pageHeader({ title: 'Projects', lead: 'Systems I have built and shipped: security tooling, data platforms, and AI products. Open one for the full write-up.' }) + databaseView(config, projects.map(projectCard)) + shippingLog(content, writing);
-  return { path: '/projects/', title: `Projects · ${NAME}`, description: 'Security, data, and AI systems built by Andile Jaden Mbele, as a filterable database.', current: '/projects/', main, card: { eyebrow: 'Projects', title: 'Security, data and AI systems' } };
+  return { path: '/projects/', title: `Projects · ${NAME}`, description: 'Security, data, and AI systems built by Andile Mbele, as a filterable database.', current: '/projects/', main, card: { eyebrow: 'Projects', title: 'Security, data and AI systems' } };
 }
 
 function property(label, value) {
@@ -176,7 +178,7 @@ export function nowPage({ now }) {
   const listening = block('<h2>Listening</h2><div class="now-playing" id="now-playing" hidden></div><p class="now-note now-playing-fallback">The playlist I code to is in the footer.</p>', { className: 'section-tight' });
   const main = pageHeader({ title: 'Now', eyebrow: `Updated ${e(dateLabel(now.updated))}`, lead: 'What I am building, reading, and learning at the moment.' })
     + nowSection('Building', now.building) + nowSection('Reading', now.reading) + nowSection('Learning', now.learning) + listening;
-  return { path: '/now/', title: `Now · ${NAME}`, description: 'What Andile Jaden Mbele is building, reading, and learning right now.', current: '/now/', main, card: { eyebrow: 'Now', title: 'What I am building, reading and learning' } };
+  return { path: '/now/', title: `Now · ${NAME}`, description: 'What Andile Mbele is building, reading, and learning right now.', current: '/now/', main, card: { eyebrow: 'Now', title: 'What I am building, reading and learning' } };
 }
 
 function timelineDatabase(timeline) {

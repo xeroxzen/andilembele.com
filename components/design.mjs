@@ -13,7 +13,7 @@ function tokens() {
 }
 
 function sizes() {
-  return '<div class="design-sizes"><p class="design-size-1">Size 1, Bold</p><p class="design-size-2">Size 2, Bold</p><p>Size 3, Regular. <strong>Size 3, Bold.</strong></p><p class="design-note">Size 4, Regular.</p></div>';
+  return '<div class="design-sizes"><p class="design-size-0">Size 0, Semibold</p><p class="design-size-1">Size 1, Semibold</p><p class="design-size-2">Size 2, Semibold</p><p>Size 3, Regular. <strong>Size 3, Semibold.</strong></p><p class="design-note">Size 4, Regular.</p></div>';
 }
 
 function buttons() {
@@ -39,7 +39,7 @@ export function designPage() {
     ['Code', `<div class="prose">${markdown(SAMPLE_CODE)}<p>Inline <code>const ok = true</code> in a sentence.</p></div>`],
     ['Contrast', contrastReport()],
   ];
-  const main = pageHeader({ title: 'Design', lead: 'Charcoal and Sand, three shades between them, and Newsreader in Regular and Bold. Use the theme switch in the header to see dark mode.' })
+  const main = pageHeader({ title: 'Design', lead: 'Charcoal and Sand, three shades between them, and the system San Francisco stack in Regular and Semibold at five tracked sizes. Use the theme switch in the header to see dark mode.' })
     + sections.map(([title, inner]) => block(sectionHeading(title) + inner)).join('');
-  return { path: '/design/', title: 'Design · Andile Jaden Mbele', description: 'Style guide.', current: '', main, mainClass: 'page-wide', card: null, noindex: true };
+  return { path: '/design/', title: 'Design · Andile Mbele', description: 'Style guide.', current: '', main, mainClass: 'page-wide', card: null, noindex: true };
 }

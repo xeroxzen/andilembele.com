@@ -1,6 +1,7 @@
 ---
 title: FinePrint
 icon: F
+art: fineprint
 summary: Natural language processing for reading contracts.
 status: Live
 domain: AI

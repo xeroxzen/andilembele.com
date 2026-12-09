@@ -1,6 +1,7 @@
 ---
 title: Rumi
 icon: R
+art: rumi
 summary: An autonomous job-intelligence agent that reduces roughly 4,600 daily postings from 77 company boards to a short, evidence-backed shortlist.
 status: Live
 domain: AI

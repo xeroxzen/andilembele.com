@@ -50,7 +50,7 @@ test('journal post pages carry the article title, description, and address for l
  assert.ok(summary.length<=201&&summary.endsWith('…'));
  assert.equal(postSummary({...post,excerpt:' Short. '}),'Short.');
  const html=renderPostPage(template,post);
- assert.ok(html.includes('<title>Agents &amp; &quot;macOS&quot; · Andile Jaden Mbele</title>'));
+ assert.ok(html.includes('<title>Agents &amp; &quot;macOS&quot; · Andile Mbele</title>'));
  assert.ok(html.includes('<meta property="og:title" content="Agents &amp; &quot;macOS&quot;">'));
  assert.ok(html.includes('<meta property="og:type" content="article">'));
  assert.match(html,/<meta property="og:image" content="https?:\/\/[^"]+\/assets\/og\/local-agents\.jpg">/);

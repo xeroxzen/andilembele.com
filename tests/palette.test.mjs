@@ -11,8 +11,8 @@ const tokenBlock = (opener) => {
   return styles.slice(start, styles.indexOf('}', start));
 };
 
-test('two colours and three shades, swapped in dark mode', () => {
-  assert.deepEqual(TOKEN_NAMES, ['bg', 'text', 'text-muted', 'surface', 'border']);
+test('two colours, three shades, and one accent; the colours swap in dark mode', () => {
+  assert.deepEqual(TOKEN_NAMES, ['bg', 'text', 'text-muted', 'surface', 'border', 'accent', 'accent-text', 'on-accent']);
   assert.equal(PALETTE.light.bg, PALETTE.dark.text);
   assert.equal(PALETTE.light.text, PALETTE.dark.bg);
 });
@@ -25,6 +25,12 @@ test('CSS tokens match lib/palette.mjs in both themes', () => {
     for (const dark of darks) assert.ok(dark.includes(`--${name}:${PALETTE.dark[name]};`), `dark --${name}`);
   }
   for (const block of [light, ...darks]) assert.equal(block.match(HEX).length, TOKEN_NAMES.length, 'a token block declares a colour outside the palette');
+});
+
+test('the footer always uses the dark palette', () => {
+  const footer = tokenBlock('footer{\n color-scheme:dark;');
+  for (const name of TOKEN_NAMES) assert.ok(footer.includes(`--${name}:${PALETTE.dark[name]};`), `footer --${name}`);
+  assert.equal(footer.match(HEX).length, TOKEN_NAMES.length);
 });
 
 test('no hex colour outside the token blocks', () => {

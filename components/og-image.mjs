@@ -51,7 +51,7 @@ export function fitTitle(title) {
 }
 
 function frame(inner) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${PAPER}"/><text x="${LEFT}" y="84" font-family="Newsreader" font-weight="700" font-size="24" fill="${INK}">Andile Jaden Mbele</text>${inner}<text x="${LEFT}" y="${H - 64}" font-family="Newsreader" font-weight="400" font-size="24" fill="${MUTED}">andilembele.com</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${PAPER}"/><text x="${LEFT}" y="84" font-family="Newsreader" font-weight="700" font-size="24" fill="${INK}">Andile Mbele</text>${inner}<text x="${LEFT}" y="${H - 64}" font-family="Newsreader" font-weight="400" font-size="24" fill="${MUTED}">andilembele.com</text></svg>`;
 }
 
 function toJpeg(svg) {

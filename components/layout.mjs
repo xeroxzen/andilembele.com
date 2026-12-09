@@ -29,7 +29,7 @@ const THEME_TOGGLE = '<button class="theme-toggle js-only" type="button" data-th
  * theme-init.js is a classic, blocking script: it applies a saved theme before first paint.
  */
 export function renderHead({ title, description }) {
-  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="${THEME_COLORS.light}" media="(prefers-color-scheme: light)"><meta name="theme-color" content="${THEME_COLORS.dark}" media="(prefers-color-scheme: dark)"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"><script src="/theme-init.js"></script><script type="module" src="/site.js"></script>`;
+  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="${THEME_COLORS.light}" media="(prefers-color-scheme: light)"><meta name="theme-color" content="${THEME_COLORS.dark}" media="(prefers-color-scheme: dark)"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/theme-init.js"></script><script type="module" src="/site.js"></script>`;
 }
 
 /**
@@ -38,7 +38,7 @@ export function renderHead({ title, description }) {
 export function renderHeader(current, mainId = 'main') {
   assert.ok(current === '' || NAV.some((item) => item.href === current), 'renderHeader: unknown current page ' + current);
   const links = NAV.map((item) => `<a href="${item.href}"${item.href === current ? ' aria-current="page"' : ''}>${item.label}</a>`).join('');
-  return `<a class="skip" href="#${mainId}">Skip to content</a><header class="site-header"><div class="site-header-inner"><a class="wordmark" href="/">Andile Jaden Mbele</a><nav class="site-nav" aria-label="Main">${links}</nav><button class="palette-trigger js-only" type="button" data-palette-open aria-keyshortcuts="Meta+K Control+K"><span class="palette-trigger-label">Search<span class="visually-hidden"> pages and actions</span></span><kbd data-mod-key aria-hidden="true">⌘</kbd><kbd aria-hidden="true">K</kbd></button>${THEME_TOGGLE}</div></header>`;
+  return `<a class="skip" href="#${mainId}">Skip to content</a><header class="site-header"><div class="site-header-inner"><a class="wordmark" href="/">Andile Mbele</a><nav class="site-nav" aria-label="Main">${links}</nav><button class="palette-trigger js-only" type="button" data-palette-open aria-keyshortcuts="Meta+K Control+K"><span class="palette-trigger-label">Search<span class="visually-hidden"> pages and actions</span></span><kbd data-mod-key aria-hidden="true">⌘</kbd><kbd aria-hidden="true">K</kbd></button>${THEME_TOGGLE}</div></header>`;
 }
 
 function option(id, { label, hint = '', keywords = '', action, value }) {
@@ -93,7 +93,7 @@ export function renderPage({ title, description, current, main, page, menus, mai
 export function renderBlogShell(template, menus) {
   assert.ok(template.includes('{{head}}') && template.includes('{{menus}}'), 'renderBlogShell: template is missing placeholders');
   return template
-    .replace('{{head}}', () => renderHead({ title: 'Writing · Andile Jaden Mbele', description: 'Writing on software, infrastructure, and building products by Andile Jaden Mbele.' }))
+    .replace('{{head}}', () => renderHead({ title: 'Writing · Andile Mbele', description: 'Writing on software, infrastructure, and building products by Andile Mbele.' }))
     .replace('{{header}}', () => renderHeader('/blog/', 'app'))
     .replace('{{menus}}', () => menus);
 }

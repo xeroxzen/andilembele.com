@@ -1,5 +1,5 @@
 {
-  "name": "Andile Jaden Mbele",
+  "name": "Andile Mbele",
   "role": "Software Engineer",
   "status": "Open to software, data, DevOps and security roles",
   "positioning": "I build secure, data-heavy systems, from 40B-record pipelines to AI tooling.",
@@ -15,32 +15,38 @@
     {
       "title": "Software Engineer",
       "focus": "Senior to Principal. Backend, platform, and product engineering in Go, Python, TypeScript, Rust, and Java.",
-      "evidence": "Built Atlas, which seats nearly 2,000 people across three countries, and cut its page loads from 15–20 API calls to one or two."
+      "evidence": "Built Atlas, which seats nearly 2,000 people across three countries, and cut its page loads from 15–20 API calls to one or two.",
+      "art": "software"
     },
     {
       "title": "Data Engineer",
       "focus": "Pipelines and data platforms for data too large or too messy for off-the-shelf tools.",
-      "evidence": "Built pipelines that moved 40B+ records, with streaming, encoding recovery, and schema normalisation across SQL, JSON, CSV, and XML."
+      "evidence": "Built pipelines that moved 40B+ records, with streaming, encoding recovery, and schema normalisation across SQL, JSON, CSV, and XML.",
+      "art": "data"
     },
     {
       "title": "DevOps Engineer",
       "focus": "Cloud infrastructure, CI/CD, and the automation that keeps deploys boring.",
-      "evidence": "Operated a four-region AWS platform of 37 ECS services and 50+ repositories, with the deployment, inventory, and alerting automation around it."
+      "evidence": "Operated a four-region AWS platform of 37 ECS services and 50+ repositories, with the deployment, inventory, and alerting automation around it.",
+      "art": "devops"
     },
     {
       "title": "Threat Intelligence Analyst",
       "focus": "Advisories, attack surface, and email security, backed by tools I write.",
-      "evidence": "Sentinel matches GHSA, OSV, NVD, and CISA KEV against every SBOM and surfaced 5,000+ findings; domainwatch, spoofscore, and dmarc-ready show what attackers see."
+      "evidence": "Sentinel matches GHSA, OSV, NVD, and CISA KEV against every SBOM and surfaced 5,000+ findings; domainwatch, spoofscore, and dmarc-ready show what attackers see.",
+      "art": "threat"
     },
     {
       "title": "AI systems engineer",
       "focus": "Agents, retrieval, and evals that hold up in production.",
-      "evidence": "Rumi narrows 4,600 postings a day to a shortlist for under a dollar a run. Now building a public benchmark of agentic software-engineering tasks."
+      "evidence": "Rumi narrows 4,600 postings a day to a shortlist for under a dollar a run. Now building a public benchmark of agentic software-engineering tasks.",
+      "art": "ai"
     },
     {
       "title": "Founding or early engineer",
       "focus": "Security, data, or AI teams going from zero to one.",
-      "evidence": "Founding Engineer at TraceGraph and at Vectra Dynamics, and Lead Engineer at Optimeer Labs."
+      "evidence": "Founding Engineer at TraceGraph and at Vectra Dynamics, and Lead Engineer at Optimeer Labs.",
+      "art": "founding"
     }
   ],
   "resumePdf": "/assets/Andile_Mbele.pdf",

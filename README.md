@@ -1,4 +1,4 @@
-# Andile Jaden Mbele
+# Andile Mbele
 
 Source for [andilembele.com](https://andilembele.com): a static portfolio, a blog that mixes Medium links with journal posts, and a Firebase-backed CMS at `/admin/`.
 

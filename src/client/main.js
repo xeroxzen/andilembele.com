@@ -3,6 +3,8 @@ import { createMenu, shortcutFor } from './menu.js';
 import { applyTheme, currentTheme, effectiveTheme, toggledTheme } from './theme.js';
 import { initDatabase } from './database.js';
 import { initActions, copyText, toast } from './actions.js';
+import { startOrbit } from './orbit.js';
+import { startArt } from './art.js';
 import './now-playing.js';
 import './playlist.js';
 
@@ -52,3 +54,6 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syn
 syncThemeToggles();
 for (const root of document.querySelectorAll('[data-database]')) initDatabase(root);
 initActions(document);
+startArt(document);
+const footer = document.querySelector('footer');
+if (footer) startOrbit(footer);

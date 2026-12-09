@@ -1,6 +1,7 @@
 ---
 title: EchoFind
 icon: E
+art: echofind
 summary: Voice notes made searchable, with transcription, semantic search, and timestamp-accurate playback.
 status: Shipped
 domain: AI
