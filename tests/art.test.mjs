@@ -55,6 +55,10 @@ test('roles and featured projects name images, and pages draw them', async () =>
   const { site, projects } = await loadContent();
   const home = await readFile(new URL('../out/index.html', import.meta.url), 'utf8');
   for (const role of site.openTo) assert.ok(home.includes(`data-art="${role.art}" aria-hidden="true"`), role.art);
+  // Role cards are links on the home page, so keyboard users can reach the image too; the contact page lists them plain.
+  for (const role of site.openTo) assert.ok(home.includes(`<a class="role-link" href="/contact/">${role.title}</a>`), role.title);
+  const contact = await readFile(new URL('../out/contact/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(contact, /role-link/);
   for (const p of projects.filter((p) => p.featured)) {
     assert.ok(p.art, `featured project ${p.title} needs an image`);
     assert.ok(home.includes(`data-art="${p.art}"`), p.art);
