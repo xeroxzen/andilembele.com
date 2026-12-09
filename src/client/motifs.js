@@ -1,7 +1,7 @@
 // The role-card images, drawn from code. Each motif paints intensities into a grid of cells; `renderMotif` dithers
-// them into colour indices: 0 empty, 1 muted, 2 ink, 3 accent. Coordinates are in units of the grid's height, so
+// them into colour indices: 0 empty, 1 muted, 2 ink, 3 accent, plus an outline shown at rest. Coordinates are in units of the grid's height, so
 // y runs 0 to 1 and x runs 0 to the aspect ratio. Everything is seeded, so an image is the same on every visit.
-import { ditherLevel, isLand, noise } from './dither.js';
+import { ditherLevel, noise } from './dither.js';
 
 export const EMPTY = 0;
 export const MUTED = 1;
@@ -66,43 +66,54 @@ function line(b, x0, y0, x1, y1, value, accent = false, r = 0) {
   }
 }
 
-// Software: an exploded stack of service layers in isometric view, the top layer outlined in the accent.
+// Values are flat on purpose: 0.5 is solid muted and 1 is solid ink, so shapes stay crisp rather than dithered.
+// `thin` is about one cell, so lines are one cell wide at any size.
+const MID = 0.5;
+const FULL = 1;
+const thin = (b) => 0.75 / b.h;
+
+function rect(b, x, y, size, value, accent = false) {
+  const [i0, j0] = [Math.round(x * b.h - size / 2), Math.round(y * b.h - size / 2)];
+  for (let j = 0; j < size; j += 1) for (let i = 0; i < size; i += 1) setCell(b, i0 + i, j0 + j, value, accent);
+}
+
+// Software: an exploded stack of service layers as an isometric line drawing, the top layer outlined in the accent.
 function software(b) {
-  const [cx, W, H, T] = [b.aspect / 2, 0.56, 0.15, 0.05];
-  const layers = [0.78, 0.6, 0.42, 0.24];
+  const [cx, W, H, T] = [b.aspect / 2, 0.5, 0.13, 0.05];
+  const layers = [0.76, 0.58, 0.4, 0.22];
+  const band = 1.2 / (b.h * H);
   paint(b, (x, y) => {
     for (let k = layers.length - 1; k >= 0; k -= 1) {
       const [dx, dy] = [x - cx, y - layers[k]];
-      const edge = Math.abs(dx) / W + Math.abs(dy) / H;
-      if (edge <= 1) {
-        if (edge > 0.9) return [0.95, k === layers.length - 1];
-        return 0.3 + 0.3 * (1 - (dy / H + 1) / 2);
-      }
+      const d = Math.abs(dx) / W + Math.abs(dy) / H;
+      if (d <= 1) return d > 1 - band ? [FULL, k === layers.length - 1] : 0;
       const lower = layers[k] + H * (1 - Math.abs(dx) / W);
-      if (Math.abs(dx) <= W && y > lower && y <= lower + T) return dx < 0 ? 0.42 : 0.62;
+      if (Math.abs(dx) <= W && y > lower && y <= lower + T) return y > lower + T - thin(b) * 1.5 ? FULL : MID;
     }
     return 0;
   });
 }
 
-// Data: noisy records pour in from the left, narrow through a funnel, and leave as orderly rows.
+// Data: scattered records narrow through a funnel and leave as an orderly grid, one row in the accent.
 function data(b) {
   const random = seeded(7);
-  const [left, right] = [0.04 * b.aspect, 0.96 * b.aspect];
-  const along = (s) => smoothstep(0.28, 0.7, s);
-  for (let s = 0; s <= 1; s += 0.004) {
+  const [left, right] = [0.03 * b.aspect, 0.97 * b.aspect];
+  const along = (s) => smoothstep(0.25, 0.68, s);
+  const top = (s) => 0.06 + 0.26 * along(s);
+  const bottom = (s) => 0.94 - 0.26 * along(s);
+  for (let s = 0; s <= 0.72; s += 0.5 / b.w) {
     const x = left + s * (right - left);
-    dot(b, x, 0.04 + 0.26 * along(s), 0.006, 0.4);
-    dot(b, x, 0.96 - 0.26 * along(s), 0.006, 0.4);
+    setCell(b, Math.floor(x * b.h), Math.floor(top(s) * b.h), FULL);
+    setCell(b, Math.floor(x * b.h), Math.floor(bottom(s) * b.h), FULL);
   }
-  for (let n = 0; n < 420; n += 1) {
-    const [s, y0, lane] = [random(), 0.08 + random() * 0.84, Math.floor(random() * 5)];
-    const laneY = 0.34 + lane * 0.08;
-    let x = left + s * (right - left);
-    const y = y0 + (laneY - y0) * along(s);
-    if (s > 0.74) x = Math.round(x / 0.075) * 0.075;
-    const clean = s > 0.74;
-    dot(b, x, y, clean ? 0.02 : 0.016, clean ? 1 : 0.35 + random() * 0.6, clean && lane === 2);
+  for (let n = 0; n < 150; n += 1) {
+    const s = random() * 0.66;
+    const y0 = 0.12 + random() * 0.76;
+    const y = Math.min(bottom(s) - 0.05, Math.max(top(s) + 0.05, y0 + (0.5 - y0) * along(s)));
+    rect(b, left + s * (right - left), y, 2, MID);
+  }
+  for (let lane = 0; lane < 5; lane += 1) {
+    for (let x = 0.77 * b.aspect; x < right; x += 0.065) rect(b, x, 0.34 + lane * 0.08, 3, FULL, lane === 2);
   }
 }
 
@@ -111,121 +122,115 @@ function sphereToScreen([x, y, z], tilt) {
   return [x, c * y - s * z, s * y + c * z];
 }
 
-// DevOps: a dithered globe with four lit regions and the links between them.
+// DevOps: a wireframe globe with four regions in the accent and the links between them.
 function devops(b) {
-  const [cx, cy, R, tilt, lon0] = [b.aspect / 2, 0.52, 0.44, 0.35, 0.45];
-  const sun = [-0.45, 0.55, 0.7];
-  paint(b, (x, y) => {
-    const [u, v] = [(x - cx) / R, (cy - y) / R];
-    const rr = u * u + v * v;
-    if (rr > 1) return 0;
-    const n = [u, v, Math.sqrt(1 - rr)];
-    const [c, s] = [Math.cos(tilt), Math.sin(tilt)];
-    const world = [n[0], c * n[1] + s * n[2], -s * n[1] + c * n[2]];
-    const [cl, sl] = [Math.cos(lon0), Math.sin(lon0)];
-    const light = Math.max(0, n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2]);
-    const land = isLand(cl * world[0] + sl * world[2], world[1], -sl * world[0] + cl * world[2]);
-    return (land ? 0.95 : 0.4) * (0.25 + 0.75 * light) + (rr > 0.9 ? 0.3 : 0);
-  });
-  const place = ([lat, lon]) => {
+  const [cx, cy, R, tilt, lon0] = [b.aspect / 2, 0.5, 0.42, 0.4, 0.45];
+  const place = (lat, lon) => {
     const [la, lo] = [(lat * Math.PI) / 180, (lon * Math.PI) / 180 - lon0];
     return sphereToScreen([Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], tilt);
   };
-  const regions = [[53, -8], [50, 9], [-34, 18], [19, 73]].map(place);
+  const plot = ([x, y, z], value, r = 1) => { if (z > 0) setCell(b, Math.floor((cx + R * r * x) * b.h), Math.floor((cy - R * r * y) * b.h), value); };
+  for (let lat = -60; lat <= 60; lat += 30) for (let lon = 0; lon < 360; lon += 0.5) plot(place(lat, lon), MID);
+  for (let lon = 0; lon < 360; lon += 30) for (let lat = -90; lat <= 90; lat += 0.5) plot(place(lat, lon), MID);
+  paint(b, (x, y) => (Math.abs(Math.hypot(x - cx, y - cy) - R) < thin(b) ? FULL : 0));
+  const regions = [[53, -8], [50, 9], [-34, 18], [19, 73]].map(([lat, lon]) => place(lat, lon));
   for (let k = 0; k < regions.length; k += 1) {
     const [a, c] = [regions[k], regions[(k + 1) % regions.length]];
-    for (let t = 0; t <= 1; t += 0.01) {
-      const lift = 1 + 0.18 * Math.sin(Math.PI * t);
+    for (let t = 0; t <= 1; t += 0.004) {
       const p = [0, 1, 2].map((i) => a[i] + (c[i] - a[i]) * t);
       const len = Math.hypot(...p);
-      if (p[2] > 0) dot(b, cx + (R * lift * p[0]) / len, cy - (R * lift * p[1]) / len, 0.008, 1);
+      plot(p.map((v) => v / len), FULL, 1 + 0.16 * Math.sin(Math.PI * t));
     }
   }
-  for (const [x, y, z] of regions) if (z > 0) dot(b, cx + R * x, cy - R * y, 0.035, 1, true);
+  for (const [x, y, z] of regions) if (z > 0) rect(b, cx + R * x, cy - R * y, 5, FULL, true);
 }
 
 // Threat intelligence: a radar sweep over scattered contacts, two of them flagged.
 function threat(b) {
-  const [cx, cy, R, sweep] = [b.aspect / 2, 0.52, 0.46, -0.7];
+  const [cx, cy, R, sweep] = [b.aspect / 2, 0.5, 0.44, -0.7];
   const TAU = 2 * Math.PI;
   const behind = (x, y) => ((sweep - Math.atan2(cy - y, x - cx)) % TAU + TAU) % TAU;
   paint(b, (x, y) => {
-    const r = Math.hypot(x - cx, y - cy) / R;
-    if (r > 1.02) return 0;
-    if (r > 0.97) return 0.75;
-    let value = Math.abs(x - cx) < 0.005 || Math.abs(y - cy) < 0.005 ? 0.4 : 0;
-    for (const ring of [0.25, 0.5, 0.75]) if (Math.abs(r - ring) < 0.012) value = Math.max(value, 0.5);
+    const d = Math.hypot(x - cx, y - cy);
+    if (Math.abs(d - R) < thin(b)) return FULL;
+    if (d > R) return 0;
     const delta = behind(x, y);
-    if (delta < 0.025) return 1;
-    if (delta < 1.3) value = Math.max(value, 0.7 * (1 - delta / 1.3));
-    return value;
+    if (delta * d < thin(b) && delta < 1) return FULL;
+    if ([R / 3, (2 * R) / 3].some((ring) => Math.abs(d - ring) < thin(b) * 0.7)) return MID;
+    if (Math.abs(x - cx) < thin(b) * 0.7 || Math.abs(y - cy) < thin(b) * 0.7) return MID;
+    return delta < 0.75 ? MID : 0;
   });
   const random = seeded(19);
-  for (let n = 0; n < 11; n += 1) {
+  for (let n = 0; n < 9; n += 1) {
     const [r, a] = [0.2 + random() * 0.7, random() * TAU];
-    const [x, y] = [cx + R * r * Math.cos(a), cy - R * r * Math.sin(a)];
-    dot(b, x, y, 0.025, behind(x, y) < 1.6 ? 1 : 0.5, n < 2);
+    rect(b, cx + R * r * Math.cos(a), cy - R * r * Math.sin(a), n < 2 ? 5 : 3, FULL, n < 2);
   }
 }
 
 // AI systems: a small network with one path lit through it.
 function ai(b) {
-  const sizes = [3, 5, 5, 2];
-  const path = [1, 3, 1, 0];
-  const nodes = sizes.map((count, layer) => Array.from({ length: count }, (_, k) => [b.aspect * (0.14 + (0.72 * layer) / (sizes.length - 1)), 0.5 + (k - (count - 1) / 2) * 0.19]));
+  const sizes = [3, 4, 4, 2];
+  const path = [1, 2, 1, 0];
+  const nodes = sizes.map((count, layer) => Array.from({ length: count }, (_, k) => [b.aspect * (0.18 + (0.64 * layer) / (sizes.length - 1)), 0.5 + (k - (count - 1) / 2) * 0.22]));
   for (let layer = 0; layer < nodes.length - 1; layer += 1) {
-    for (const a of nodes[layer]) for (const c of nodes[layer + 1]) line(b, a[0], a[1], c[0], c[1], 0.3);
+    for (const a of nodes[layer]) for (const c of nodes[layer + 1]) line(b, a[0], a[1], c[0], c[1], MID);
   }
   for (let layer = 0; layer < nodes.length - 1; layer += 1) {
     const [a, c] = [nodes[layer][path[layer]], nodes[layer + 1][path[layer + 1]]];
-    line(b, a[0], a[1], c[0], c[1], 1, true, 0.008);
+    line(b, a[0], a[1], c[0], c[1], FULL, true, thin(b));
   }
-  nodes.forEach((column, layer) => column.forEach(([x, y], k) => dot(b, x, y, 0.045, 1, path[layer] === k)));
+  nodes.forEach((column, layer) => column.forEach(([x, y], k) => dot(b, x, y, 0.045, FULL, path[layer] === k)));
 }
 
 // Founding engineer: a rocket on the pad beside its tower, steam at the base, engines just lit.
 function founding(b) {
   const cx = b.aspect / 2;
-  const half = 0.035;
+  const half = 0.04;
   paint(b, (x, y) => {
     const dx = x - cx;
-    if (y > 0.9) return y < 0.915 ? 0.8 : 0.25;
-    if (y >= 0.06 && y < 0.18 && Math.abs(dx) <= (half * (y - 0.06)) / 0.12) return 0.85;
-    if (y >= 0.18 && y <= 0.78 && Math.abs(dx) <= half) return y >= 0.44 && y <= 0.47 ? [1, true] : 0.55 + 0.4 * ((half - dx) / (2 * half));
-    if (y >= 0.66 && y <= 0.8 && Math.abs(dx) > half && Math.abs(dx) <= half + (0.045 * (y - 0.66)) / 0.14) return 0.6;
-    if (y > 0.78 && y < 0.85 && Math.abs(dx) < 0.022 * (1 - (y - 0.78) / 0.07)) return [1, true];
-    const steam = y > 0.68 ? noise(x * 7, y * 7, 1.3) * (1 - Math.min(1, Math.abs(dx) / 0.42)) * smoothstep(0.68, 0.9, y) * 1.5 : 0;
-    return steam > 0.2 ? steam : 0;
+    if (Math.abs(y - 0.9) < thin(b)) return FULL;
+    if (y > 0.9) return 0;
+    if (y >= 0.05 && y < 0.18 && Math.abs(dx) <= (half * (y - 0.05)) / 0.13) return FULL;
+    if (y >= 0.18 && y <= 0.76 && Math.abs(dx) <= half) return y >= 0.42 && y <= 0.46 ? [FULL, true] : dx < 0 ? FULL : MID;
+    if (y >= 0.62 && y <= 0.78 && Math.abs(dx) > half && Math.abs(dx) <= half + (0.05 * (y - 0.62)) / 0.16) return FULL;
+    if (y > 0.76 && y < 0.84 && Math.abs(dx) < 0.024 * (1 - (y - 0.76) / 0.08)) return [FULL, true];
+    const steam = y > 0.7 ? noise(x * 8, y * 8, 1.3) * (1 - Math.min(1, Math.abs(dx) / 0.42)) * smoothstep(0.7, 0.9, y) * 1.7 : 0;
+    return steam > 0.42 ? MID : 0;
   });
-  const tower = cx + 0.17;
-  for (const rail of [tower - 0.03, tower + 0.03]) line(b, rail, 0.12, rail, 0.9, 0.7);
-  for (let y = 0.12; y < 0.88; y += 0.1) {
-    line(b, tower - 0.03, y, tower + 0.03, y + 0.1, 0.45);
-    line(b, tower + 0.03, y, tower - 0.03, y + 0.1, 0.45);
+  const tower = cx + 0.18;
+  for (const rail of [tower - 0.03, tower + 0.03]) line(b, rail, 0.1, rail, 0.9, FULL);
+  for (let y = 0.1; y < 0.86; y += 0.13) {
+    line(b, tower - 0.03, y, tower + 0.03, y + 0.13, MID);
+    line(b, tower + 0.03, y, tower - 0.03, y + 0.13, MID);
   }
-  for (const y of [0.3, 0.56]) line(b, cx + half, y, tower - 0.03, y, 0.7);
-  const random = seeded(3);
-  for (let n = 0; n < 16; n += 1) {
-    const [x, y] = [random() * b.aspect, random() * 0.6];
-    if (Math.abs(x - cx) > 0.3) dot(b, x, y, 0.008, 0.4 + random() * 0.6);
-  }
+  for (const y of [0.28, 0.54]) line(b, cx + half, y, tower - 0.03, y, FULL);
 }
 
 export const MOTIFS = { software, data, devops, threat, ai, founding };
 export const MOTIF_NAMES = Object.keys(MOTIFS);
 
-/** Colour indices for motif `name` on a w x h grid of cells. */
+/**
+ * The image for motif `name` on a w x h grid. `cells` holds a colour index per cell; `ghost` marks the outline
+ * (inked cells with an empty neighbour), which cards show in the muted shade at rest.
+ */
 export function renderMotif(name, w, h) {
   const motif = MOTIFS[name];
   if (!motif) throw new Error('renderMotif: unknown motif ' + name);
   const b = makeBuffer(w, h);
   motif(b);
-  const out = new Uint8Array(w * h);
+  const cells = new Uint8Array(w * h);
   for (let j = 0; j < h; j += 1) {
     for (let i = 0; i < w; i += 1) {
       const k = j * w + i;
-      out[k] = b.accent[k] ? ACCENT : [EMPTY, MUTED, INK][ditherLevel(b.value[k], 3, i, j)];
+      cells[k] = b.accent[k] ? ACCENT : [EMPTY, MUTED, INK][ditherLevel(b.value[k], 3, i, j)];
     }
   }
-  return out;
+  const inked = (i, j) => i >= 0 && j >= 0 && i < w && j < h && cells[j * w + i] !== EMPTY;
+  const ghost = new Uint8Array(w * h);
+  for (let j = 0; j < h; j += 1) {
+    for (let i = 0; i < w; i += 1) {
+      if (inked(i, j) && !(inked(i - 1, j) && inked(i + 1, j) && inked(i, j - 1) && inked(i, j + 1))) ghost[j * w + i] = 1;
+    }
+  }
+  return { cells, ghost };
 }

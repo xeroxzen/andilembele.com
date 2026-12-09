@@ -1,11 +1,10 @@
-// Role-card images. At rest each card shows a faint ghost of its image; hovering dissolves the full image in, cell
-// by cell in a seeded random order. Touch screens, which cannot hover, show the full image, and
+// Role-card images. At rest each card shows its image as a muted outline; hovering dissolves the full image in,
+// cell by cell in a seeded random order. Touch screens, which cannot hover, show the full image, and
 // reduced motion swaps it in without the dissolve.
 import { hash } from './dither.js';
 import { ACCENT, EMPTY, INK, MUTED, renderMotif } from './motifs.js';
 
-const CELL = 3;
-const GHOST = 0.2;
+const CELL = 2;
 const DURATION = 0.32;
 const MAX_STEP = 0.1;
 
@@ -22,23 +21,23 @@ function readColours(element, ctx) {
   return rgb;
 }
 
-/** Order in which cells appear: seeded and evenly spread, so the ghost samples the whole image. Values in [0, 1). */
+/** Order in which cells appear: seeded and evenly spread. Values in [0, 1). */
 export function revealOrder(w, h) {
   const order = new Float32Array(w * h);
   for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) order[j * w + i] = hash(i, j, 41);
   return order;
 }
 
-/** The colour index shown for a cell whose final index is `final`, at reveal progress `t` in [0, 1]. */
-export function shownCell(final, order, t) {
+/** The colour index shown for a cell at reveal progress `t` in [0, 1]: its outline before it appears, then its colour. */
+export function shownCell(final, outline, order, t) {
   if (order < t) return final;
-  return final !== EMPTY && order < GHOST ? MUTED : EMPTY;
+  return outline ? MUTED : EMPTY;
 }
 
 function createCard(canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  return { canvas, ctx, name: canvas.dataset.roleArt, t: 0, target: 0, w: 0, h: 0, cells: null, order: null, image: null, colours: null };
+  return { canvas, ctx, name: canvas.dataset.roleArt, t: 0, target: 0, w: 0, h: 0, cells: null, ghost: null, order: null, image: null, colours: null };
 }
 
 function layout(card) {
@@ -46,17 +45,17 @@ function layout(card) {
   const w = Math.max(8, Math.floor(width / CELL));
   const h = Math.max(8, Math.round(card.canvas.clientHeight / CELL));
   if (w === card.w && h === card.h) return;
-  Object.assign(card, { w, h, cells: renderMotif(card.name, w, h), order: revealOrder(w, h), image: card.ctx.createImageData(w, h) });
+  Object.assign(card, { w, h, ...renderMotif(card.name, w, h), order: revealOrder(w, h), image: card.ctx.createImageData(w, h) });
   card.canvas.width = w;
   card.canvas.height = h;
   card.canvas.style.width = `${w * CELL}px`;
 }
 
 function draw(card) {
-  const { cells, order, image, colours, t } = card;
+  const { cells, ghost, order, image, colours, t } = card;
   if (!cells || !colours) return;
   for (let k = 0; k < cells.length; k += 1) {
-    const shown = shownCell(cells[k], order[k], t);
+    const shown = shownCell(cells[k], ghost[k], order[k], t);
     if (shown === EMPTY) { image.data[k * 4 + 3] = 0; continue; }
     image.data.set(colours[shown], k * 4);
     image.data[k * 4 + 3] = 255;
