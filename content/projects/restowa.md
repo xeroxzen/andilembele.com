@@ -28,7 +28,7 @@ A single Rust binary records sessions from two sources:
 - **Claude Code hooks.** `SessionStart` and `SessionEnd` hooks are merged into `~/.claude/settings.json`, after a backup, so Claude sessions are recorded exactly.
 - **A 2-minute launchd scan.** For Codex, OpenCode, and Antigravity, the scan matches running agent processes to sessions by `argv`, executable path, working folder, and open files, then exits.
 
-Everything lives in one SQLite registry. Each session stores the boot ID it was last seen live in, which is what lets `restowa restore --last-boot` reopen exactly the set that was open before the restart. Restore opens tabs in Ghostty or Terminal.app.
+Everything lives in one SQLite registry. Each session stores the boot ID it was last seen live in, which is what lets `restowa restore --last-boot` reopen exactly the set that was open before the restart. Restore opens the sessions as tabs in one window, in Ghostty, Terminal.app, iTerm2, Warp, WezTerm, kitty, or Rex. Each terminal is one small backend behind a shared trait, and Rex is driven through its own CLI.
 
 The SwiftUI menu bar app has no logic of its own. It calls the CLI for everything: sessions grouped by project, one-click restore of the last-boot set, pinned sessions, and switching to a running session's tab.
 
@@ -41,7 +41,7 @@ The SwiftUI menu bar app has no logic of its own. It calls the CLI for everythin
 
 ## Impact
 
-Version 0.1.0 shipped on 23 November 2026, within a day of the build spec, followed by three point releases. CI runs `cargo fmt`, `clippy`, `cargo test`, and `swift test` on every change.
+Version 0.1.0 shipped on 23 November 2026, within a day of the build spec, followed by four point releases. Version 0.1.4, on 9 December, restores everything into a single window and adds five terminals: iTerm2, Warp, WezTerm, kitty, and Rex. CI runs `cargo fmt`, `clippy`, `cargo test`, and `swift test` on every change.
 
 ## What I’d do differently
 
