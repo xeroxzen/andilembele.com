@@ -96,10 +96,12 @@ function hero(site) {
   return `<section class="hero" aria-labelledby="hero-title">${person}${title}${text}</section>`;
 }
 
-export function openToBlock(site, { id = 'open-to', heading = 'Roles I am open to', more = { href: '/contact/', label: 'Get in touch' }, art = false } = {}) {
+export function openToBlock(site, { id = 'open-to', heading = 'Roles I am open to', more = { href: '/contact/', label: 'Get in touch' }, art = false, link = null } = {}) {
   // The image is drawn by /site.js from the motif named in content; without JavaScript the card has no image.
   const image = (r) => (art ? `<canvas class="role-art js-only" data-art="${e(r.art)}" aria-hidden="true"></canvas>` : '');
-  const cards = site.openTo.map((r) => `<li class="role-card">${image(r)}<h3>${e(r.title)}</h3><p class="role-focus">${e(r.focus)}</p><p class="role-evidence">${e(r.evidence)}</p></li>`).join('');
+  // With `link`, each title links there and the link covers the card, so the card is one tab stop that shows its image on focus.
+  const title = (r) => (link ? `<a class="role-link" href="${e(link)}">${e(r.title)}</a>` : e(r.title));
+  const cards = site.openTo.map((r) => `<li class="role-card">${image(r)}<h3>${title(r)}</h3><p class="role-focus">${e(r.focus)}</p><p class="role-evidence">${e(r.evidence)}</p></li>`).join('');
   return block(sectionHeading(heading, { id, more }) + `<ul class="roles">${cards}</ul>`, { className: 'section' });
 }
 
@@ -112,7 +114,7 @@ export function homePage({ site, projects, shipped }, { posts, prerendered, toda
   const principles = `<ol class="principles">${site.principles.map((p) => `<li class="principle"><h3>${e(p.title)}</h3><p>${e(p.body)}</p>${p.source ? `<p class="principle-source">From <cite>${e(p.source)}</cite></p>` : ''}</li>`).join('')}</ol>`;
   const main = hero(site)
     + block(proof, { className: 'proof-block', label: 'Highlights' })
-    + openToBlock(site, { art: true })
+    + openToBlock(site, { art: true, link: '/contact/' })
     + block(sectionHeading('Selected work', { id: 'work', more: { href: '/projects/', label: 'All projects' } }) + gallery(featured.map(projectCard)), { className: 'section' })
     + block(sectionHeading('How I think', { id: 'principles', more: { href: '/about/#bookshelf', label: 'The bookshelf' } }) + principles, { className: 'section' })
     + block(sectionHeading('Latest writing', { id: 'writing', more: { href: '/blog/', label: 'All writing' } }) + listView(latestWriting(posts, prerendered)), { className: 'section' });

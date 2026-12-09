@@ -32,6 +32,21 @@ function runAction(action, value) {
   }
 }
 
+// Marks the header while the footer is under it; the stylesheet then gives the header the footer's palette. The
+// observer watches a line across the header's middle, rebuilt when the window or the header changes size.
+function trackFooterUnderHeader(header, footer) {
+  let observer = null;
+  const watch = () => {
+    observer?.disconnect();
+    const middle = Math.round(header.offsetHeight / 2);
+    const rootMargin = `-${middle}px 0px -${Math.max(0, window.innerHeight - middle - 1)}px 0px`;
+    observer = new IntersectionObserver(([entry]) => header.toggleAttribute('data-over-footer', entry.isIntersecting), { rootMargin });
+    observer.observe(footer);
+  };
+  new ResizeObserver(watch).observe(header);
+  window.addEventListener('resize', watch);
+}
+
 function initMenus() {
   const menus = {};
   for (const id of ['palette', 'slash']) {
@@ -57,3 +72,5 @@ initActions(document);
 startArt(document);
 const footer = document.querySelector('footer');
 if (footer) startOrbit(footer);
+const header = document.querySelector('.site-header');
+if (footer && header) trackFooterUnderHeader(header, footer);

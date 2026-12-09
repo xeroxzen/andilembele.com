@@ -29,8 +29,9 @@
  --accent:#ff6b2c;--accent-text:#ff7a3d;--on-accent:#1e1e1c;
  --scrim:color-mix(in srgb,var(--bg) 72%,transparent);
 }}
-/* The footer is always the night sky: the dark palette, whatever the theme. */
-footer{
+/* The footer is always the night sky: the dark palette, whatever the theme. The header takes it too while the footer
+   is under it (/site.js sets data-over-footer), so the translucent bar does not turn grey over the dark sky. */
+.site-header[data-over-footer],footer{
  color-scheme:dark;
  --bg:#1e1e1c;--text:#f4efe6;--text-muted:#a39c8e;--surface:#2a2a27;--border:#3d3d38;
  --accent:#ff6b2c;--accent-text:#ff7a3d;--on-accent:#1e1e1c;
@@ -68,7 +69,7 @@ html:not(.js) .js-only{display:none!important}
 .empty{color:var(--text-muted)}
 
 /* Header: Apple's global bar. Thin, translucent, small type. */
-.site-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.site-header{position:sticky;top:0;z-index:20;color:var(--text);background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .site-header-inner{display:flex;align-items:center;gap:var(--space-5);min-height:52px;max-width:calc(var(--content) + 2 * var(--gutter));margin:0 auto;padding:var(--space-2) var(--gutter);font-size:var(--text-4);letter-spacing:var(--track-4)}
 .wordmark{font-weight:600;white-space:nowrap}
 .site-nav{display:flex;gap:var(--space-5);margin-left:auto}
@@ -134,7 +135,9 @@ html:not(.js) .js-only{display:none!important}
 .proof dd{font-size:var(--text-2);font-weight:600;line-height:1.2}
 .proof dt{color:var(--text-muted)}
 .page-home .proof-block{margin-top:clamp(64px,3rem + 5vw,144px)}
-.page-home .proof{gap:2px;border-radius:var(--radius-lg);overflow:hidden}
+/* Two by two from 720px, so every value fits on one line at display size; one column below. */
+.page-home .proof{grid-template-columns:minmax(0,1fr);gap:2px;border-radius:var(--radius-lg);overflow:hidden}
+@media(min-width:720px){.page-home .proof{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .page-home .proof>div{padding:var(--space-6) var(--space-5);background:var(--surface);text-align:center;justify-content:center}
 .page-home .proof dd{text-wrap:balance;font-size:var(--text-1);line-height:1.07;letter-spacing:var(--track-1)}
 .page-home .proof dt{font-size:var(--text-4);letter-spacing:var(--track-4)}
@@ -155,7 +158,13 @@ html:not(.js) .js-only{display:none!important}
 .page-home .principle::before{content:counter(detail);margin-bottom:var(--space-4);font-size:var(--text-1);font-weight:600;line-height:1;letter-spacing:var(--track-1);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .page-home .principle h3{font-size:var(--text-2);letter-spacing:var(--track-2);line-height:1.14}
 .page-home .roles{counter-reset:role;gap:var(--space-3)}
-.page-home .role-card{counter-increment:role;padding:var(--space-6);border-radius:var(--radius-lg);overflow:hidden}
+.page-home .role-card{position:relative;counter-increment:role;padding:var(--space-6);border-radius:var(--radius-lg);overflow:hidden}
+/* The title link covers the card; the focus ring goes on the card, since its overflow would clip one drawn on the link. */
+.role-link{color:inherit}
+.role-link::after{content:"";position:absolute;inset:0}
+.role-link:hover{text-decoration:underline;text-underline-offset:3px}
+.role-link:focus-visible{outline:none}
+.role-card:has(.role-link:focus-visible){outline:2px solid var(--text);outline-offset:3px}
 .role-art{order:-1;display:block;max-width:calc(100% + 2 * var(--space-6));height:132px;margin:calc(-1 * var(--space-6)) 0 var(--space-3) calc(-1 * var(--space-6));image-rendering:pixelated}
 .page-home .role-card::before{content:counter(role,decimal-leading-zero);font-size:var(--text-4);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .page-home .role-card h3{font-size:var(--text-2);letter-spacing:var(--track-2);line-height:1.14}

@@ -16,7 +16,7 @@ test('home follows the brief: hero, proof, roles, featured work, principles, wri
  }
  assert.match(home,/<a class="button button-primary" href="\/projects\/">View work<\/a><a class="button" href="\/contact\/">Get in touch<\/a>/);
  assert.equal((home.match(/class="role-card"/g)||[]).length,6);
- for(const role of ['Software Engineer','Data Engineer','DevOps Engineer','Threat Intelligence Analyst'])assert.ok(home.includes(`<h3>${role}</h3>`),role);
+ for(const role of ['Software Engineer','Data Engineer','DevOps Engineer','Threat Intelligence Analyst'])assert.ok(home.includes(`<h3><a class="role-link" href="/contact/">${role}</a></h3>`),role);
  assert.match(home,/<dt>projects and releases in \d{4}<\/dt><dd>\d+<\/dd>/);
  assert.equal((home.match(/<p class="principle-source">From <cite>/g)||[]).length,3);
  assert.equal((home.match(/<a class="card" href="\/projects\/[a-z-]+\/">/g)||[]).length,4);
