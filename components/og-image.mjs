@@ -5,14 +5,18 @@ import { Resvg } from '@resvg/resvg-js';
 import jpeg from 'jpeg-js';
 import { PALETTE } from '../lib/palette.mjs';
 
-// Share cards in the site's palette and typeface: charcoal Newsreader on sand.
-const FONTS = ['Regular', 'Bold'].map((weight) => fileURLToPath(new URL(`../scripts/fonts/Newsreader-${weight}.ttf`, import.meta.url)));
+// Share cards in the site's palette: charcoal on sand. The site sets type in the system font (SF on Apple devices), which
+// cannot be bundled, so cards use Inter, the closest open-licensed match, at the site's two weights.
+const FONTS = ['Regular', 'SemiBold'].map((weight) => fileURLToPath(new URL(`../scripts/fonts/Inter-${weight}.ttf`, import.meta.url)));
 const PORTRAIT = new URL('../dist/assets/andile-mbele.jpg', import.meta.url);
 export const ARTICLE_IMAGE = { width: 1200, height: 631 };
 const { width: W, height: H } = ARTICLE_IMAGE;
 const { bg: PAPER, text: INK, 'text-muted': MUTED } = PALETTE.light;
-const LEFT = 88, TEXT_WIDTH = 940, BOLD_CHAR_EM = 0.56, MAX_LINES = 4, TITLE_HEIGHT = 330;
+const LEFT = 88, TEXT_WIDTH = 940, BOLD_CHAR_EM = 0.54, MAX_LINES = 4, TITLE_HEIGHT = 330;
 const SIZES = [96, 80, 68, 58];
+// Titles track in like the site's display size (--track-0).
+const TITLE_TRACKING = -0.015;
+const tracking = (size) => (size * TITLE_TRACKING).toFixed(2);
 // Link previewers such as WhatsApp drop images much over 300 KB.
 const JPEG_QUALITY = 86;
 const MAX_CARD_BYTES = 300_000;
@@ -51,11 +55,11 @@ export function fitTitle(title) {
 }
 
 function frame(inner) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${PAPER}"/><text x="${LEFT}" y="84" font-family="Newsreader" font-weight="700" font-size="24" fill="${INK}">Andile Mbele</text>${inner}<text x="${LEFT}" y="${H - 64}" font-family="Newsreader" font-weight="400" font-size="24" fill="${MUTED}">andilembele.com</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${PAPER}"/><text x="${LEFT}" y="84" font-family="Inter" font-weight="600" font-size="24" fill="${INK}">Andile Mbele</text>${inner}<text x="${LEFT}" y="${H - 64}" font-family="Inter" font-weight="400" font-size="24" fill="${MUTED}">andilembele.com</text></svg>`;
 }
 
 function toJpeg(svg) {
-  const image = new Resvg(svg, { fitTo: { mode: 'original' }, font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: 'Newsreader' } }).render();
+  const image = new Resvg(svg, { fitTo: { mode: 'original' }, font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: 'Inter' } }).render();
   const { data } = jpeg.encode({ data: image.pixels, width: image.width, height: image.height }, JPEG_QUALITY);
   assert.ok(data.length <= MAX_CARD_BYTES, `Share card is ${data.length} bytes, over the ${MAX_CARD_BYTES}-byte preview limit`);
   return data;
@@ -70,8 +74,8 @@ export async function renderArticleCard({ title, label }) {
   const lineHeight = Math.round(size * 1.08);
   const top = Math.round(340 - ((lines.length - 1) * lineHeight) / 2 + size * 0.35);
   const tspans = lines.map((line, i) => `<tspan x="${LEFT}" y="${top + i * lineHeight}">${escapeXML(line)}</tspan>`).join('');
-  const eyebrow = `<text x="${LEFT}" y="${top - size - 10}" font-family="Newsreader" font-weight="400" font-size="24" fill="${MUTED}">${escapeXML(label)}</text>`;
-  return toJpeg(frame(`${eyebrow}<text font-family="Newsreader" font-weight="700" font-size="${size}" fill="${INK}">${tspans}</text>`));
+  const eyebrow = `<text x="${LEFT}" y="${top - size - 10}" font-family="Inter" font-weight="400" font-size="24" fill="${MUTED}">${escapeXML(label)}</text>`;
+  return toJpeg(frame(`${eyebrow}<text font-family="Inter" font-weight="600" font-size="${size}" letter-spacing="${tracking(size)}" fill="${INK}">${tspans}</text>`));
 }
 
 /**
@@ -83,13 +87,13 @@ export async function renderSiteCardJpeg({ positioning }) {
   const { lines } = { lines: wrapTitle(positioning, 58).slice(0, 4) };
   const tspans = lines.map((line, i) => `<tspan x="${LEFT}" y="${250 + i * 66}">${escapeXML(line)}</tspan>`).join('');
   const photo = `<defs><clipPath id="p"><circle cx="1010" cy="200" r="86"/></clipPath></defs><image xlink:href="${portrait}" x="924" y="114" width="172" height="172" preserveAspectRatio="xMidYMid slice" clip-path="url(#p)"/>`;
-  return toJpeg(frame(`${photo}<text font-family="Newsreader" font-weight="700" font-size="58" fill="${INK}">${tspans}</text>`));
+  return toJpeg(frame(`${photo}<text font-family="Inter" font-weight="600" font-size="58" letter-spacing="${tracking(58)}" fill="${INK}">${tspans}</text>`));
 }
 
 /**
- * The favicon: a sand "a" on a charcoal tile.
+ * The favicon: a sand "a" on a charcoal tile, in the site's system font stack so it matches the wordmark.
  */
 export function renderFavicon() {
   const { bg, text } = PALETTE.light;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${text}"/><text x="32" y="45" text-anchor="middle" font-family="Newsreader,Georgia,'Times New Roman',serif" font-size="42" font-weight="700" fill="${bg}">a</text></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${text}"/><text x="32" y="45" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="44" font-weight="600" fill="${bg}">a</text></svg>\n`;
 }
