@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-09",
+    "title": "andilembele.com redesign",
+    "kind": "Product",
+    "domain": "Infrastructure",
+    "href": "/design/",
+    "summary": "Stripped the site back to one typeface and two colours, with no illustrations, motion, or decoration. A test suite now enforces the rules."
+  },
+  {
+    "date": "2026-12-09",
     "title": "Restowa v0.1.4",
     "kind": "Release",
     "domain": "AI",
