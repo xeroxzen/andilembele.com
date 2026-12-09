@@ -1,6 +1,7 @@
 ---
 title: Sentinel
 icon: S
+art: sentinel
 summary: A DevSecOps control plane that inventories repositories, correlates threat intelligence, generates SBOMs, and enforces policy in CI.
 status: Shipped
 domain: Security

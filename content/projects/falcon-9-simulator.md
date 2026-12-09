@@ -1,6 +1,7 @@
 ---
 title: Falcon 9 simulator
 icon: F9
+art: falcon9
 summary: A 3D browser simulation of a Falcon 9 Block 5 launch and booster landing, with a deterministic physics core validated against telemetry from real flights.
 status: Live
 domain: Data

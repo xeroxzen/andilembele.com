@@ -1,6 +1,7 @@
 ---
 title: Hawkeye
 icon: H
+art: hawkeye
 summary: Theft detection for retail stores that runs on an edge box beside the cameras, from detection and tracking to rules, evidence clips, and staff alerts.
 status: Active
 domain: AI

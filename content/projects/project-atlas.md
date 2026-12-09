@@ -1,6 +1,7 @@
 ---
 title: Project Atlas
 icon: A
+art: atlas
 summary: The onboarding, offboarding, and seat-planning control plane ZimWorx runs for nearly 2,000 team members across Zimbabwe, Zambia, and Costa Rica.
 status: Active
 domain: Operations
