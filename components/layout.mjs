@@ -29,7 +29,7 @@ const THEME_TOGGLE = '<button class="theme-toggle js-only" type="button" data-th
  * theme-init.js is a classic, blocking script: it applies a saved theme before first paint.
  */
 export function renderHead({ title, description }) {
-  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="${THEME_COLORS.light}" media="(prefers-color-scheme: light)"><meta name="theme-color" content="${THEME_COLORS.dark}" media="(prefers-color-scheme: dark)"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"><script src="/theme-init.js"></script><script type="module" src="/site.js"></script>`;
+  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="${THEME_COLORS.light}" media="(prefers-color-scheme: light)"><meta name="theme-color" content="${THEME_COLORS.dark}" media="(prefers-color-scheme: dark)"><title>${e(title)}</title><meta name="description" content="${e(description)}"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/theme-init.js"></script><script type="module" src="/site.js"></script>`;
 }
 
 /**

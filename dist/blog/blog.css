@@ -37,7 +37,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .archive-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--space-5)}
 .archive-heading>span{font-size:var(--text-4);color:var(--text-muted)}
 .browse-controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--space-3)}
-.archive-year{font-size:var(--text-4);font-weight:700;color:var(--text-muted);margin:var(--space-6) 0 var(--space-1)}
+.archive-year{font-size:var(--text-4);font-weight:600;color:var(--text-muted);margin:var(--space-6) 0 var(--space-1)}
 .archive-post{display:grid;grid-template-columns:132px 1fr;gap:var(--space-5);padding:var(--space-4) 0}
 .archive-post .post-date{display:block;padding-top:3px}
 .archive-post .post-date span{display:block}
@@ -46,7 +46,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .archive-bottom{display:flex;align-items:center;gap:var(--space-4);margin-top:var(--space-5)}
 .archive-bottom p{font-size:var(--text-4);color:var(--text-muted);margin-right:auto}
 .subscribe{margin:var(--space-7) 0 0;padding:var(--space-5);border-radius:var(--radius);background:var(--surface);max-width:620px}
-.subscribe label{font-weight:700;color:var(--text)}
+.subscribe label{font-weight:600;color:var(--text)}
 .subscribe div{display:flex;gap:var(--space-2);margin-top:var(--space-2)}
 .subscribe input{margin:0;flex:1;min-width:0;background:var(--bg)}
 .subscribe button{flex:none}
@@ -65,7 +65,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .blog-stat>strong{display:block;font-size:var(--text-2)}
 .blog-sources{font-size:var(--text-4)}
 .article-contents{margin:var(--space-5) 0;padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--surface);font-size:var(--text-4)}
-.article-contents summary{cursor:pointer;font-weight:700}
+.article-contents summary{cursor:pointer;font-weight:600}
 .article-contents li{margin:var(--space-1) 0}
 .article-contents ol{list-style:decimal;padding-left:1.4em;margin-top:var(--space-2)}
 .article-end{margin-top:var(--space-7);padding-block:var(--space-5);display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-4);font-size:var(--text-4)}

@@ -27,6 +27,12 @@ test('CSS tokens match lib/palette.mjs in both themes', () => {
   for (const block of [light, ...darks]) assert.equal(block.match(HEX).length, TOKEN_NAMES.length, 'a token block declares a colour outside the palette');
 });
 
+test('the footer always uses the dark palette', () => {
+  const footer = tokenBlock('footer{\n color-scheme:dark;');
+  for (const name of TOKEN_NAMES) assert.ok(footer.includes(`--${name}:${PALETTE.dark[name]};`), `footer --${name}`);
+  assert.equal(footer.match(HEX).length, TOKEN_NAMES.length);
+});
+
 test('no hex colour outside the token blocks', () => {
   const end = styles.indexOf('/* Base */');
   assert.ok(end > 0);
