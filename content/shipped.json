@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-09",
+    "title": "Restowa v0.1.4",
+    "kind": "Release",
+    "domain": "AI",
+    "href": "/projects/restowa/",
+    "summary": "Restowa now restores sessions as tabs in a single window, and works with iTerm2, Warp, WezTerm, kitty, and Rex as well as Ghostty and Terminal."
+  },
+  {
     "date": "2026-11-21",
     "title": "Hawkeye",
     "kind": "Internal",
