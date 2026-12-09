@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-24",
+  "updated": "2026-12-09",
   "building": [
     {
       "title": "TraceGraph",
@@ -23,7 +23,7 @@
     {
       "title": "Restowa",
       "url": "https://github.com/xeroxzen/restowa",
-      "note": "A macOS menu bar app that restores AI coding-agent sessions after a restart, for Claude Code, Codex, OpenCode, and Antigravity."
+      "note": "A macOS menu bar app that restores AI coding-agent sessions after a restart, for Claude Code, Codex, OpenCode, and Antigravity. v0.1.4 restores them as tabs in one window and adds iTerm2, Warp, WezTerm, kitty, and Rex."
     }
   ],
   "reading": [
