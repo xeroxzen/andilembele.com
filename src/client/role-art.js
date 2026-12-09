@@ -1,5 +1,5 @@
-// Role-card images. At rest each card shows its image as a muted outline; hovering dissolves the full image in,
-// cell by cell in a seeded random order. Touch screens, which cannot hover, show the full image, and
+// Role-card images. At rest each card shows its image's key lines in the muted shade; hovering dissolves the full
+// image in, cell by cell in a seeded random order. Touch screens, which cannot hover, show the full image, and
 // reduced motion swaps it in without the dissolve.
 import { hash } from './dither.js';
 import { ACCENT, EMPTY, INK, MUTED, renderMotif } from './motifs.js';
@@ -28,7 +28,7 @@ export function revealOrder(w, h) {
   return order;
 }
 
-/** The colour index shown for a cell at reveal progress `t` in [0, 1]: its outline before it appears, then its colour. */
+/** The colour index shown for a cell at reveal progress `t` in [0, 1]: muted if it is a key line, then its colour. */
 export function shownCell(final, outline, order, t) {
   if (order < t) return final;
   return outline ? MUTED : EMPTY;

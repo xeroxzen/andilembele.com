@@ -1,5 +1,5 @@
 // The role-card images, drawn from code. Each motif paints intensities into a grid of cells; `renderMotif` dithers
-// them into colour indices: 0 empty, 1 muted, 2 ink, 3 accent, plus an outline shown at rest. Coordinates are in units of the grid's height, so
+// them into colour indices: 0 empty, 1 muted, 2 ink, 3 accent, plus the key lines shown at rest. Coordinates are in units of the grid's height, so
 // y runs 0 to 1 and x runs 0 to the aspect ratio. Everything is seeded, so an image is the same on every visit.
 import { ditherLevel, noise } from './dither.js';
 
@@ -94,9 +94,8 @@ function software(b) {
   });
 }
 
-// Data: scattered records narrow through a funnel and leave as an orderly grid, one row in the accent.
+// Data: streams of records converge through a funnel and leave as an orderly grid, one row in the accent.
 function data(b) {
-  const random = seeded(7);
   const [left, right] = [0.03 * b.aspect, 0.97 * b.aspect];
   const along = (s) => smoothstep(0.25, 0.68, s);
   const top = (s) => 0.06 + 0.26 * along(s);
@@ -106,11 +105,13 @@ function data(b) {
     setCell(b, Math.floor(x * b.h), Math.floor(top(s) * b.h), FULL);
     setCell(b, Math.floor(x * b.h), Math.floor(bottom(s) * b.h), FULL);
   }
-  for (let n = 0; n < 150; n += 1) {
-    const s = random() * 0.66;
-    const y0 = 0.12 + random() * 0.76;
-    const y = Math.min(bottom(s) - 0.05, Math.max(top(s) + 0.05, y0 + (0.5 - y0) * along(s)));
-    rect(b, left + s * (right - left), y, 2, MID);
+  const random = seeded(7);
+  for (let stream = 0; stream < 9; stream += 1) {
+    const y0 = 0.14 + (stream * 0.72) / 8;
+    for (let s = 0.02 + random() * 0.03; s < 0.6; s += 0.045 + random() * 0.03) {
+      const y = y0 + (0.5 - y0) * along(s) + (random() - 0.5) * 0.03 * (1 - along(s));
+      rect(b, left + s * (right - left), Math.min(bottom(s) - 0.05, Math.max(top(s) + 0.05, y)), 2, MID);
+    }
   }
   for (let lane = 0; lane < 5; lane += 1) {
     for (let x = 0.77 * b.aspect; x < right; x += 0.065) rect(b, x, 0.34 + lane * 0.08, 3, FULL, lane === 2);
@@ -156,9 +157,11 @@ function threat(b) {
     if (d > R) return 0;
     const delta = behind(x, y);
     if (delta * d < thin(b) && delta < 1) return FULL;
+    // A fan of trailing lines behind the sweep, each further back fainter by being shorter.
+    for (let n = 1; n <= 4; n += 1) if (Math.abs(delta - n * 0.16) * d < thin(b) * 0.7 && d < R * (1 - n * 0.16)) return MID;
     if ([R / 3, (2 * R) / 3].some((ring) => Math.abs(d - ring) < thin(b) * 0.7)) return MID;
     if (Math.abs(x - cx) < thin(b) * 0.7 || Math.abs(y - cy) < thin(b) * 0.7) return MID;
-    return delta < 0.75 ? MID : 0;
+    return 0;
   });
   const random = seeded(19);
   for (let n = 0; n < 9; n += 1) {
@@ -173,7 +176,10 @@ function ai(b) {
   const path = [1, 2, 1, 0];
   const nodes = sizes.map((count, layer) => Array.from({ length: count }, (_, k) => [b.aspect * (0.18 + (0.64 * layer) / (sizes.length - 1)), 0.5 + (k - (count - 1) / 2) * 0.22]));
   for (let layer = 0; layer < nodes.length - 1; layer += 1) {
-    for (const a of nodes[layer]) for (const c of nodes[layer + 1]) line(b, a[0], a[1], c[0], c[1], MID);
+    for (const a of nodes[layer]) {
+      const nearest = [...nodes[layer + 1]].sort((p, q) => Math.abs(p[1] - a[1]) - Math.abs(q[1] - a[1])).slice(0, 2);
+      for (const c of nearest) line(b, a[0], a[1], c[0], c[1], MID);
+    }
   }
   for (let layer = 0; layer < nodes.length - 1; layer += 1) {
     const [a, c] = [nodes[layer][path[layer]], nodes[layer + 1][path[layer + 1]]];
@@ -191,7 +197,7 @@ function founding(b) {
     if (Math.abs(y - 0.9) < thin(b)) return FULL;
     if (y > 0.9) return 0;
     if (y >= 0.05 && y < 0.18 && Math.abs(dx) <= (half * (y - 0.05)) / 0.13) return FULL;
-    if (y >= 0.18 && y <= 0.76 && Math.abs(dx) <= half) return y >= 0.42 && y <= 0.46 ? [FULL, true] : dx < 0 ? FULL : MID;
+    if (y >= 0.18 && y <= 0.76 && Math.abs(dx) <= half) return y >= 0.42 && y <= 0.46 ? [FULL, true] : dx < 0 || Math.abs(dx) > half - thin(b) * 1.5 ? FULL : MID;
     if (y >= 0.62 && y <= 0.78 && Math.abs(dx) > half && Math.abs(dx) <= half + (0.05 * (y - 0.62)) / 0.16) return FULL;
     if (y > 0.76 && y < 0.84 && Math.abs(dx) < 0.024 * (1 - (y - 0.76) / 0.08)) return [FULL, true];
     const steam = y > 0.7 ? noise(x * 8, y * 8, 1.3) * (1 - Math.min(1, Math.abs(dx) / 0.42)) * smoothstep(0.7, 0.9, y) * 1.7 : 0;
@@ -199,10 +205,7 @@ function founding(b) {
   });
   const tower = cx + 0.18;
   for (const rail of [tower - 0.03, tower + 0.03]) line(b, rail, 0.1, rail, 0.9, FULL);
-  for (let y = 0.1; y < 0.86; y += 0.13) {
-    line(b, tower - 0.03, y, tower + 0.03, y + 0.13, MID);
-    line(b, tower + 0.03, y, tower - 0.03, y + 0.13, MID);
-  }
+  for (let y = 0.16; y < 0.88; y += 0.09) line(b, tower - 0.03, y, tower + 0.03, y, MID);
   for (const y of [0.28, 0.54]) line(b, cx + half, y, tower - 0.03, y, FULL);
 }
 
@@ -210,8 +213,8 @@ export const MOTIFS = { software, data, devops, threat, ai, founding };
 export const MOTIF_NAMES = Object.keys(MOTIFS);
 
 /**
- * The image for motif `name` on a w x h grid. `cells` holds a colour index per cell; `ghost` marks the outline
- * (inked cells with an empty neighbour), which cards show in the muted shade at rest.
+ * The image for motif `name` on a w x h grid. `cells` holds a colour index per cell; `ghost` marks the key lines
+ * (the ink and accent cells), which cards show in the muted shade at rest. Muted fills and detail arrive on hover.
  */
 export function renderMotif(name, w, h) {
   const motif = MOTIFS[name];
@@ -225,12 +228,6 @@ export function renderMotif(name, w, h) {
       cells[k] = b.accent[k] ? ACCENT : [EMPTY, MUTED, INK][ditherLevel(b.value[k], 3, i, j)];
     }
   }
-  const inked = (i, j) => i >= 0 && j >= 0 && i < w && j < h && cells[j * w + i] !== EMPTY;
-  const ghost = new Uint8Array(w * h);
-  for (let j = 0; j < h; j += 1) {
-    for (let i = 0; i < w; i += 1) {
-      if (inked(i, j) && !(inked(i - 1, j) && inked(i + 1, j) && inked(i, j - 1) && inked(i, j + 1))) ghost[j * w + i] = 1;
-    }
-  }
+  const ghost = cells.map((c) => (c === INK || c === ACCENT ? 1 : 0));
   return { cells, ghost };
 }
