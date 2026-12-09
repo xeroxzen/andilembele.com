@@ -4,6 +4,7 @@ import { applyTheme, currentTheme, effectiveTheme, toggledTheme } from './theme.
 import { initDatabase } from './database.js';
 import { initActions, copyText, toast } from './actions.js';
 import { startOrbit } from './orbit.js';
+import { startRoleArt } from './role-art.js';
 import './now-playing.js';
 import './playlist.js';
 
@@ -53,5 +54,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syn
 syncThemeToggles();
 for (const root of document.querySelectorAll('[data-database]')) initDatabase(root);
 initActions(document);
+const roles = document.querySelector('.roles');
+if (roles) startRoleArt(roles);
 const footer = document.querySelector('footer');
 if (footer) startOrbit(footer);
