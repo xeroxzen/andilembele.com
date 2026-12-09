@@ -1,7 +1,6 @@
 ---
 title: Sentinel
 icon: S
-cover: red
 summary: A DevSecOps control plane that inventories repositories, correlates threat intelligence, generates SBOMs, and enforces policy in CI.
 status: Shipped
 domain: Security
@@ -17,11 +16,11 @@ At ZimWorx, engineers were shipping code faster than a few reviewers could audit
 
 ## Architecture
 
-Sentinel doesn't replace good scanners. It orchestrates them, correlates their findings, and enforces policy across the GitHub organisation.
+Sentinel runs existing scanners, correlates their findings, and enforces policy across the GitHub organisation.
 
 - **Dependency intelligence.** A CycloneDX or SPDX bill of materials per repository, transitive dependencies included, with maintenance and typosquatting risk scores.
 - **Live threat intelligence.** GHSA, OSV.dev, NVD, and CISA's Known Exploited Vulnerabilities list, matched against every stored SBOM. A new advisory flags every affected repository, not just the next pull request.
-- **Policy as code.** Rules in Rego, evaluated by Open Policy Agent, so "block critical vulnerabilities" is a reviewed file, not tribal knowledge.
+- **Policy as code.** Rules in Rego, evaluated by Open Policy Agent, so "block critical vulnerabilities" is a reviewed file that anyone can read.
 - **Pull request gates.** A GitHub App and a reusable Action fail the check when policy returns `block`. Overrides go through an authenticated API, so exceptions are deliberate and recorded.
 
 Go services share PostgreSQL (SBOM graphs in JSONB), with Redis and NATS distributing work and Trivy and Gitleaks doing the scanning.

@@ -1,7 +1,6 @@
 ---
 title: TraceGraph
 icon: T
-cover: green
 summary: Incident reconstruction for regulated institutions. Audit logs become a causal graph where every step links to the original record in a signed ledger.
 status: Active
 domain: Security

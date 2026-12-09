@@ -2,8 +2,6 @@
 import { createMenu, shortcutFor } from './menu.js';
 import { applyTheme, currentTheme, effectiveTheme, toggledTheme } from './theme.js';
 import { initDatabase } from './database.js';
-import { initReveal } from './reveal.js';
-import { initMotion } from './motion.js';
 import { initActions, copyText, toast } from './actions.js';
 import './now-playing.js';
 import './playlist.js';
@@ -54,5 +52,3 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syn
 syncThemeToggles();
 for (const root of document.querySelectorAll('[data-database]')) initDatabase(root);
 initActions(document);
-initReveal(document);
-initMotion(document);

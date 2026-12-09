@@ -1,27 +1,17 @@
 import assert from 'node:assert/strict';
 import { escapeHTML as e } from '../dist/blog/markdown.js';
-import { art } from './illustrations.mjs';
 
 // Building blocks shared by every page. Each returns an HTML string; callers escape nothing themselves
 // except where a parameter is documented as HTML.
 
 const MAX_ITEMS = 200;
-// Status is the one property with colour: green for live, amber for work in progress, neutral otherwise.
-const STATUS_TONES = { Active: 'warning', Live: 'success', Shipped: 'gray', Archived: 'gray' };
-const DOMAIN_TONES = {
-  AI: 'purple', Data: 'blue', Security: 'red', Infrastructure: 'gray', Fintech: 'green', PropTech: 'yellow', Health: 'pink', Operations: 'brown', Hardware: 'orange',
-  Work: 'blue', Venture: 'purple', Community: 'green',
-  Release: 'orange', Product: 'green', 'Open source': 'blue', Internal: 'gray', Writing: 'pink',
-  Book: 'brown', Paper: 'gray', 'Distributed systems': 'blue', Craft: 'green', Design: 'purple', Performance: 'orange', Correctness: 'red', Career: 'yellow', Startups: 'brown',
-};
-export const toneOf = (value) => DOMAIN_TONES[value] ?? 'gray';
 
 /**
- * A page section. `inner` is HTML. Blocks show a drag handle on hover and fade in on scroll unless `reveal` is false.
+ * A page section. `inner` is HTML. Blocks show a drag handle on hover.
  */
-export function block(inner, { tag = 'section', className = '', reveal = true, label = '' } = {}) {
+export function block(inner, { tag = 'section', className = '', label = '' } = {}) {
   assert.match(tag, /^(section|div|aside|article|figure)$/, 'block: unsupported tag');
-  const classes = ['block', reveal ? 'reveal' : '', className].filter(Boolean).join(' ');
+  const classes = ['block', className].filter(Boolean).join(' ');
   return `<${tag} class="${classes}"${label ? ` aria-label="${e(label)}"` : ''}>${inner}</${tag}>`;
 }
 
@@ -52,39 +42,25 @@ export function quote(text, cite = '') {
   return `<figure class="quote"><blockquote><p>${e(text)}</p></blockquote>${cite ? `<figcaption>${e(cite)}</figcaption>` : ''}</figure>`;
 }
 
-export const divider = () => '<hr class="divider">';
+/**
+ * A property value, as in a database cell: plain text, or nothing when the value is empty.
+ * Adjacent values are separated by commas in CSS.
+ */
+export const prop = (value) => (value ? `<span class="prop">${e(value)}</span>` : '');
+export const props = (values) => values.map(prop).join('');
 
 /**
- * A coloured property value, as in a database cell. Tones follow the value so the same status is always the same colour.
+ * Square page icon: one or two letters.
  */
-export function pill(text, tone = 'gray') {
-  return `<span class="pill pill-${e(tone)}">${e(text)}</span>`;
-}
-
-export const statusPill = (status) => (status ? pill(status, STATUS_TONES[status] ?? 'gray') : '');
-export const domainPill = (domain) => (domain ? pill(domain, DOMAIN_TONES[domain] ?? 'gray') : '');
-export const tagPills = (tags) => tags.map((tag) => pill(tag)).join('');
-
-/**
- * Square page icon: one or two letters on the cover colour.
- */
-export function pageIcon(icon, cover, size = '') {
-  return `<span class="page-icon cover-${e(cover)}${size ? ' page-icon-' + size : ''}" aria-hidden="true">${e(icon)}</span>`;
+export function pageIcon(icon, size = '') {
+  return `<span class="page-icon${size ? ' page-icon-' + size : ''}" aria-hidden="true">${e(icon)}</span>`;
 }
 
 /**
- * Illustration slot holding inline line art from components/illustrations.mjs.
+ * Page header block: title and a lead paragraph.
  */
-export function illustration(name, { className = '' } = {}) {
-  return `<figure class="illustration ${className}">${art(name)}</figure>`;
-}
-
-/**
- * Page header block: optional illustration, title, and a lead paragraph.
- */
-export function pageHeader({ title, lead = '', art = null, eyebrow = '' }) {
-  const picture = art ? illustration(art, { className: 'illustration-header' }) : '';
-  return `<header class="page-header">${picture}${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1 class="page-title">${e(title)}</h1>${lead ? `<p class="lead">${e(lead)}</p>` : ''}</header>`;
+export function pageHeader({ title, lead = '', eyebrow = '' }) {
+  return `<header class="page-header">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1 class="page-title">${e(title)}</h1>${lead ? `<p class="lead">${e(lead)}</p>` : ''}</header>`;
 }
 
 /**
@@ -101,10 +77,10 @@ export function listView(items) {
 }
 
 /**
- * Gallery card for a database item. `item.props` is HTML from the pill helpers.
+ * Gallery card for a database item. `item.props` is HTML from the property helpers.
  */
 export function galleryCard(item) {
-  const inner = `<span class="card-cover cover-${e(item.cover)}" aria-hidden="true"></span>${item.icon ? pageIcon(item.icon, item.cover, 'card') : ''}<span class="card-title">${e(item.title)}</span><span class="card-summary">${e(item.summary)}</span><span class="card-props">${item.props}</span>`;
+  const inner = `${item.icon ? pageIcon(item.icon, 'card') : ''}<span class="card-title">${e(item.title)}</span><span class="card-summary">${e(item.summary)}</span><span class="card-props">${item.props}</span>`;
   if (!item.href) return `<div class="card card-static">${inner}</div>`;
   const external = /^https:/.test(item.href);
   return `<a class="card" href="${e(item.href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>`;

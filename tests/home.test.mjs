@@ -17,12 +17,12 @@ test('home follows the brief: hero, proof, roles, featured work, principles, wri
  assert.match(home,/<a class="button button-primary" href="\/projects\/">View work<\/a><a class="button" href="\/contact\/">Get in touch<\/a>/);
  assert.equal((home.match(/class="role-card"/g)||[]).length,6);
  for(const role of ['Software Engineer','Data Engineer','DevOps Engineer','Threat Intelligence Analyst'])assert.ok(home.includes(`<h3>${role}</h3>`),role);
- assert.match(home,/<dt>projects and releases in \d{4}<\/dt><dd data-count-to="\d+" data-suffix="">/);
+ assert.match(home,/<dt>projects and releases in \d{4}<\/dt><dd>\d+<\/dd>/);
  assert.equal((home.match(/<p class="principle-source">From <cite>/g)||[]).length,3);
  assert.equal((home.match(/<a class="card" href="\/projects\/[a-z-]+\/">/g)||[]).length,4);
  assert.equal((home.match(/class="principle"/g)||[]).length,3);
  assert.match(home,/Open to software, data, DevOps and security roles/);
- assert.match(home,/<kbd data-mod-key>⌘<\/kbd><kbd>K<\/kbd>/);
+ assert.match(home,/<kbd data-mod-key aria-hidden="true">⌘<\/kbd><kbd aria-hidden="true">K<\/kbd>/);
 });
 
 test('every page links scripts and stylesheets by a hash of their contents',async()=>{

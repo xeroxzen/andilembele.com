@@ -4,7 +4,7 @@ import {databaseView,tagSlug} from '../components/database.mjs';
 import {logMonths} from '../components/pages.mjs';
 import {readState,writeState,itemMatches} from '../src/client/database.js';
 
-const item=(title,tags,group)=>({title,href:'/projects/'+tagSlug(title)+'/',icon:'X',cover:'gray',summary:'S',tags,group,cells:{a:'<b>v</b>'},props:''});
+const item=(title,tags,group)=>({title,href:'/projects/'+tagSlug(title)+'/',icon:'X',summary:'S',tags,group,cells:{a:'<b>v</b>'},props:''});
 const config={id:'test',label:'Test',titleLabel:'Name',noun:['item','items'],columns:[{key:'a',label:'A'}],views:['table','gallery','board'],defaultView:'table',groups:['Active','No status'],emptyGroup:'No status',filters:['Rust','OPA/Rego'],filterLabel:'Filter'};
 
 test('a database renders every view with the same filterable items',()=>{

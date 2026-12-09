@@ -1,7 +1,6 @@
 ---
 title: Hawkeye
 icon: H
-cover: red
 summary: Theft detection for retail stores that runs on an edge box beside the cameras, from detection and tracking to rules, evidence clips, and staff alerts.
 status: Active
 domain: AI
@@ -21,10 +20,10 @@ Store staff can't watch every camera. The useful signal is narrow: someone picks
 
 ## Architecture
 
-```
-camera ─┬─> detect + track (Python, TPU) ──NDJSON──> rules + alerts (Go) ─> Telegram
-        └─> recorder (2 s segments) ───────────────> evidence clips
-```
+Each camera feed goes two ways:
+
+1. Detection and tracking (Python, on the TPU) writes NDJSON to the rules and alerts service (Go), which sends alerts to Telegram.
+2. A recorder writes 2-second segments, which become the evidence clips.
 
 - **Detection.** The video unit decodes the stream and the TPU runs YOLOv5s int8 at about 8 analysed frames per second. A ByteTrack-style tracker follows people and assigns bags to their owners.
 - **Rules.** Each track runs a state machine over store zones with weighted signals: skipping the till, bagging after a shelf, long dwell, and after hours. A track raises one event when its score first crosses the threshold.

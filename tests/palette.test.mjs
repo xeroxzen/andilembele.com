@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { PALETTE, BUTTON, TOKEN_NAMES, CONTRAST_PAIRS, contrast } from '../lib/palette.mjs';
+import { PALETTE, TOKEN_NAMES, CONTRAST_PAIRS, contrast } from '../lib/palette.mjs';
 
 const styles = await readFile(new URL('../dist/styles.css', import.meta.url), 'utf8');
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
@@ -11,15 +11,20 @@ const tokenBlock = (opener) => {
   return styles.slice(start, styles.indexOf('}', start));
 };
 
+test('two colours and three shades, swapped in dark mode', () => {
+  assert.deepEqual(TOKEN_NAMES, ['bg', 'text', 'text-muted', 'surface', 'border']);
+  assert.equal(PALETTE.light.bg, PALETTE.dark.text);
+  assert.equal(PALETTE.light.text, PALETTE.dark.bg);
+});
+
 test('CSS tokens match lib/palette.mjs in both themes', () => {
   const light = tokenBlock(':root{\n color-scheme:light;');
   const darks = [tokenBlock('@media screen and (prefers-color-scheme:dark)'), tokenBlock(':root[data-theme="dark"]{')];
   for (const name of TOKEN_NAMES) {
     assert.ok(light.includes(`--${name}:${PALETTE.light[name]};`), `light --${name}`);
-    if (['success', 'warning', 'danger'].includes(name)) continue;
     for (const dark of darks) assert.ok(dark.includes(`--${name}:${PALETTE.dark[name]};`), `dark --${name}`);
   }
-  assert.ok(light.includes(`--accent-button:${BUTTON.bg};`) && light.includes(`--on-accent:${BUTTON.ink};`));
+  for (const block of [light, ...darks]) assert.equal(block.match(HEX).length, TOKEN_NAMES.length, 'a token block declares a colour outside the palette');
 });
 
 test('no hex colour outside the token blocks', () => {
@@ -47,6 +52,4 @@ test('every listed pair meets WCAG AA in both themes', () => {
       assert.ok(ratio >= min, `${theme} ${fg} on ${bg}: ${ratio.toFixed(2)} < ${min}`);
     }
   }
-  assert.ok(contrast(BUTTON.ink, BUTTON.bg) >= 4.5);
-  assert.ok(contrast(BUTTON.ink, BUTTON.hover) >= 4.5);
 });

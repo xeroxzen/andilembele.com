@@ -21,7 +21,7 @@ for(const page of pages){
 const shell=renderBlogShell(await read('templates/blog.html'),menus).replace('{{footer}}',()=>renderFooter()).replace('{{socialMeta}}',()=>renderSocialMeta({blog:true})).replace('{{content}}',()=>indexMarkup(posts)).replace('<main id="app"',`<main id="app" data-rendered="${markupHash(indexMarkup(posts))}"`);
 await writeFile(new URL('dist/blog/index.html',root),shell);
 await writeFile(new URL('dist/assets/favicon.svg',root),renderFavicon());
-// One bundle for every page's interactive parts: menus, theme, database views, reveal, and the widgets.
+// One bundle for every page's interactive parts: menus, theme, database views, and the widgets.
 await build({entryPoints:[fileURLToPath(new URL('src/client/main.js',root))],outfile:fileURLToPath(new URL('dist/site.js',root)),bundle:true,format:'esm',platform:'browser',target:'es2022',logLevel:'warning'});
 // A self-contained public preview for static servers; never includes private posts or CMS access.
 const strip=s=>s.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');

@@ -3,12 +3,9 @@
   "role": "Software Engineer",
   "status": "Open to software, data, DevOps and security roles",
   "positioning": "I build secure, data-heavy systems, from 40B-record pipelines to AI tooling.",
-  "highlight": [
-    "secure"
-  ],
   "summary": "Software engineer working in Go, Python, TypeScript and Rust across security, data, infrastructure and AI. Founding Engineer at TraceGraph.",
   "about": [
-    "I turn recurring engineering work into platforms: the systems, automation, and observability that help teams ship faster without trading away reliability.",
+    "I turn recurring engineering work into platforms: deploy automation, inventory, alerting, and the checks that run on every pull request.",
     "Most of how I build comes from a short shelf of books, a longer stack of papers, and systems that broke in production. Right now that means distributed systems and evals for AI agents.",
     "Self-taught. I love engineering, code, coffee, data and rockets."
   ],
@@ -69,7 +66,7 @@
     },
     {
       "title": "Design for how data is read",
-      "body": "Reliability and speed come from the shape of the data and its access paths. Atlas got fast when the API matched the screen, not the tables.",
+      "body": "Reliability and speed come from the shape of the data and its access paths. Atlas got fast once the API returned what the screen draws.",
       "source": "Designing Data-Intensive Applications"
     },
     {

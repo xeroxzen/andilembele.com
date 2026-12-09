@@ -85,7 +85,7 @@
     "kind": "Open source",
     "domain": "Security",
     "href": "https://xeroxzen.github.io/spoofscore/",
-    "summary": "Can someone send email as your company? SPF and DMARC checks in plain language, as a CLI, a library, and a web page."
+    "summary": "Checks whether someone can send email as your company, explaining SPF and DMARC in plain language. Ships as a CLI, a library, and a web page."
   },
   {
     "date": "2026-10-08",
