@@ -1,7 +1,6 @@
 ---
 title: Restowa
 icon: R
-cover: brown
 summary: A macOS menu bar app and CLI that restores Claude Code, Codex, OpenCode, and Antigravity sessions after a restart, each in its own terminal tab and folder.
 status: Active
 domain: AI

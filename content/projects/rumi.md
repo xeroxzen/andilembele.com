@@ -1,7 +1,6 @@
 ---
 title: Rumi
 icon: R
-cover: purple
 summary: An autonomous job-intelligence agent that reduces roughly 4,600 daily postings from 77 company boards to a short, evidence-backed shortlist.
 status: Live
 domain: AI
@@ -21,11 +20,15 @@ For an engineer in Zimbabwe, most "remote" postings are noise: remote within the
 
 ## Architecture
 
-```
-collect → normalize → filter → judge → contacts → render → send
- 4,600     ~3,300      ~400    Haiku,    GitHub,    HTML,   07:00
-postings   unique   survivors  then Opus LinkedIn   text    Gmail
-```
+| Stage | Output |
+| --- | --- |
+| Collect | 4,600 postings |
+| Normalize | About 3,300 unique |
+| Filter | About 400 survivors |
+| Judge | Claude Haiku, then Opus |
+| Contacts | GitHub, LinkedIn |
+| Render | HTML and text |
+| Send | Gmail, 07:00 |
 
 Ten sources and 77 Greenhouse, Lever, and Ashby boards feed one pipeline. It runs on a GitHub Actions schedule and commits its own history back, so there is no server to keep alive.
 

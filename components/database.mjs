@@ -24,7 +24,7 @@ export function tagSlug(tag) {
 }
 
 function titleCell(item) {
-  const label = `${item.icon ? pageIcon(item.icon, item.cover, 'small') : ''}<span>${e(item.title)}</span>`;
+  const label = `${item.icon ? pageIcon(item.icon, 'small') : ''}<span>${e(item.title)}</span>`;
   if (!item.href) return `<th scope="row" class="cell-title">${label}</th>`;
   const external = /^https:/.test(item.href);
   return `<th scope="row" class="cell-title"><a href="${e(item.href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${label}</a></th>`;
@@ -95,7 +95,7 @@ function toolbar(config, filters, count) {
 }
 
 /**
- * Render a database. Items: { title, href?, icon?, cover, summary, tags, group?, cells: {key: html}, props: html }.
+ * Render a database. Items: { title, href?, icon?, summary, tags, group?, cells: {key: html}, props: html }.
  * Config: { id, label, titleLabel, columns: [{key,label}], views, defaultView, groups?, emptyGroup?, filters?, filterLabel?, noun: [one, many] }.
  * A calendar view also needs items[].date (YYYY-MM-DD or YYYY-MM), config.months (YYYY-MM, newest first) and config.today;
  * items[].mark ('solid' or 'ring') sets how the day is marked.
@@ -113,5 +113,5 @@ export function databaseView(config, items) {
   const render = { table: () => tableView(config, items), gallery: () => galleryView(items), board: () => boardView(config, items), calendar: () => `<div class="calendar">${calendarView(config, items)}</div>` };
   const views = config.views.map((view) => `<div class="database-view database-${view}" data-view="${view}"${view === config.defaultView ? '' : ' hidden'}>${render[view]()}</div>`).join('');
   const stateKey = config.stateKey ? ` data-state-key="${e(config.stateKey)}"` : '';
-  return `<section class="database block reveal" data-database="${config.id}"${stateKey} aria-label="${e(config.label)}">${toolbar(config, filters, items.length)}${views}<p class="database-empty" data-empty hidden>Nothing matches this filter.</p></section>`;
+  return `<section class="database block" data-database="${config.id}"${stateKey} aria-label="${e(config.label)}">${toolbar(config, filters, items.length)}${views}<p class="database-empty" data-empty hidden>Nothing matches this filter.</p></section>`;
 }

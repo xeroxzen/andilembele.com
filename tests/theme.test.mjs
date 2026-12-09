@@ -10,8 +10,8 @@ test('pages follow the system theme, allow a saved override, and apply it before
  const styles=await read('out/styles.css');
  assert.match(styles,/@media screen and \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)\{/);
  assert.match(styles,/:root\[data-theme="dark"\]\{/);
- assert.match(styles,/--bg:#1e1e1c;--surface:#272725;--surface-strong:#32322e/);
- assert.match(styles,/--bg:#f4efe6;--surface:#ebe3d5;--surface-strong:#d8cbb3/);
+ assert.match(styles,/--bg:#1e1e1c;--text:#f4efe6;/);
+ assert.match(styles,/--bg:#f4efe6;--text:#1e1e1c;/);
  for(const page of PAGES){
   const html=await read(page);
   assert.match(html,/<meta name="color-scheme" content="light dark">/,page);

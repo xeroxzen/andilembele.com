@@ -31,14 +31,13 @@ npm start
 | Pages | `components/pages.mjs` |
 | Building blocks (callouts, toggles, pills, gallery cards) and database views | `components/blocks.mjs`, `components/database.mjs` |
 | Header, navigation, ⌘K palette and `/` menu | `components/layout.mjs` |
-| Line-art illustrations | `components/illustrations.mjs` |
 | Blog page layout | `templates/blog.html` |
 | Footer and social links | `components/footer.mjs` |
 | Link-preview tags, canonical links, structured data | `components/social-meta.mjs` |
 | Share-card images | `components/og-image.mjs` |
 | `robots.txt`, `sitemap.xml`, RSS feed | `components/crawl-files.mjs` |
-| Styles and design tokens | `dist/styles.css`, `dist/blog/blog.css` |
-| Browser code (menus, theme, database views, motion, widgets) | `src/client/*.js`, bundled to `/site.js` |
+| Styles and design tokens (rules enforced by `tests/design.test.mjs`) | `dist/styles.css`, `dist/blog/blog.css` |
+| Browser code (menus, theme, database views, widgets) | `src/client/*.js`, bundled to `/site.js` |
 | Blog and CMS behaviour | `dist/blog/*.js` |
 | Images, résumé, icons, fonts | `dist/assets/` |
 | Spotify now-playing widget and service | `src/client/now-playing.js`, `services/now-playing/` (deployed by hand; see `docs/deployment.md`) |

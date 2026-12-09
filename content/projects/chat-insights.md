@@ -1,7 +1,6 @@
 ---
 title: Chat Insights
 icon: C
-cover: green
 summary: Upload a WhatsApp chat export and get message counts, active hours, sentiment, emoji habits, and response times as charts. Presented at PyCon Zimbabwe 2024.
 status: Live
 domain: Data

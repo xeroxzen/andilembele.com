@@ -1,7 +1,6 @@
 ---
 title: Ferrite
 icon: F
-cover: orange
 summary: Rust crates and a CLI for ZKTeco biometric and access-control devices, with feature parity with pyzk. Published on crates.io.
 status: Active
 domain: Hardware

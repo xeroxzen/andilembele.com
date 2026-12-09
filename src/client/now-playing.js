@@ -37,7 +37,7 @@ function render(root, view) {
   const label = span('now-playing-label', view.label);
   if (view.playing) label.prepend(span('now-playing-bars'));
   const text = span('now-playing-text');
-  text.append(label, span('now-playing-track', view.artists ? `${view.title} — ${view.artists}` : view.title));
+  text.append(label, span('now-playing-track', view.artists ? `${view.title} by ${view.artists}` : view.title));
   link.append(text);
   root.replaceChildren(link);
   root.hidden = false;
