@@ -41,5 +41,5 @@ export function designPage() {
   ];
   const main = pageHeader({ title: 'Design', lead: 'Charcoal and Sand, three shades between them, and the system San Francisco stack in Regular and Semibold at five tracked sizes. Use the theme switch in the header to see dark mode.' })
     + sections.map(([title, inner]) => block(sectionHeading(title) + inner)).join('');
-  return { path: '/design/', title: 'Design · Andile Jaden Mbele', description: 'Style guide.', current: '', main, mainClass: 'page-wide', card: null, noindex: true };
+  return { path: '/design/', title: 'Design · Andile Mbele', description: 'Style guide.', current: '', main, mainClass: 'page-wide', card: null, noindex: true };
 }

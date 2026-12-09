@@ -2,8 +2,8 @@ import { requireEnv } from '../lib/env.mjs';
 import { socialLinks } from './footer.mjs';
 
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-const NAME = 'Andile Jaden Mbele';
-const HOME_DESCRIPTION = 'Andile Jaden Mbele builds secure, data-heavy systems, from 40B-record pipelines to AI tooling.';
+const NAME = 'Andile Mbele';
+const HOME_DESCRIPTION = 'Andile Mbele builds secure, data-heavy systems, from 40B-record pipelines to AI tooling.';
 export const SITE_IMAGE = { path: '/assets/andile-opengraph.jpg', width: 1200, height: 631 };
 
 // "<" is escaped so a title can never close the script element early.

@@ -9,7 +9,7 @@ import { designPage } from './design.mjs';
 
 // One function per page. Each returns { path, title, description, current, main, card } and never touches the file system.
 
-const NAME = 'Andile Jaden Mbele';
+const NAME = 'Andile Mbele';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LATEST_POSTS = 4;
 const LOG_MONTHS = 12;
@@ -129,7 +129,7 @@ export function projectsPage(content, writing) {
     filters: [...domains, ...[...used].sort((a, b) => a.localeCompare(b))], filterLabel: 'Filter by domain or stack',
   };
   const main = pageHeader({ title: 'Projects', lead: 'Systems I have built and shipped: security tooling, data platforms, and AI products. Open one for the full write-up.' }) + databaseView(config, projects.map(projectCard)) + shippingLog(content, writing);
-  return { path: '/projects/', title: `Projects · ${NAME}`, description: 'Security, data, and AI systems built by Andile Jaden Mbele, as a filterable database.', current: '/projects/', main, card: { eyebrow: 'Projects', title: 'Security, data and AI systems' } };
+  return { path: '/projects/', title: `Projects · ${NAME}`, description: 'Security, data, and AI systems built by Andile Mbele, as a filterable database.', current: '/projects/', main, card: { eyebrow: 'Projects', title: 'Security, data and AI systems' } };
 }
 
 function property(label, value) {
@@ -176,7 +176,7 @@ export function nowPage({ now }) {
   const listening = block('<h2>Listening</h2><div class="now-playing" id="now-playing" hidden></div><p class="now-note now-playing-fallback">The playlist I code to is in the footer.</p>', { className: 'section-tight' });
   const main = pageHeader({ title: 'Now', eyebrow: `Updated ${e(dateLabel(now.updated))}`, lead: 'What I am building, reading, and learning at the moment.' })
     + nowSection('Building', now.building) + nowSection('Reading', now.reading) + nowSection('Learning', now.learning) + listening;
-  return { path: '/now/', title: `Now · ${NAME}`, description: 'What Andile Jaden Mbele is building, reading, and learning right now.', current: '/now/', main, card: { eyebrow: 'Now', title: 'What I am building, reading and learning' } };
+  return { path: '/now/', title: `Now · ${NAME}`, description: 'What Andile Mbele is building, reading, and learning right now.', current: '/now/', main, card: { eyebrow: 'Now', title: 'What I am building, reading and learning' } };
 }
 
 function timelineDatabase(timeline) {

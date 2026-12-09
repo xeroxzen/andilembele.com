@@ -34,5 +34,5 @@ function renderMission() {
 export function renderFooter() {
   const social = socialLinks.map(({label,url,icon}) => `<a href="${url}" target="_blank" rel="noopener"><img src="/assets/icons/${icon}.svg" alt="" width="16" height="16">${label} <span aria-hidden="true">↗</span></a>`).join('');
   const fine = '<p class="footer-fine">Drawn to scale: Earth radius 6,378 km, μ 398,600 km³/s², orbits inclined 28.5°, the latitude of Cape Canaveral. Time is compressed; the clock is not.</p>';
-  return `<footer>${renderMission()}<div class="footer-inner"><div class="footer-start"><span>Andile Jaden Mbele</span>${renderPlaylist()}</div><nav class="social-links" aria-label="Social links">${social}</nav></div>${fine}</footer>`;
+  return `<footer>${renderMission()}<div class="footer-inner"><div class="footer-start"><span>Andile Mbele</span>${renderPlaylist()}</div><nav class="social-links" aria-label="Social links">${social}</nav></div>${fine}</footer>`;
 }

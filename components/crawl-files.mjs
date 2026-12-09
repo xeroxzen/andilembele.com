@@ -54,5 +54,5 @@ export function renderFeed(origin, journal, medium) {
     return `<item><title>${escapeXML(item.title)}</title><link>${escapeXML(item.link)}</link><guid isPermaLink="true">${escapeXML(item.link)}</guid><pubDate>${pubDate(item.date)}</pubDate>${item.description ? `<description>${escapeXML(item.description)}</description>` : ''}</item>`;
   }).join('');
   const updated = items.length ? `<lastBuildDate>${pubDate(items[0].date)}</lastBuildDate>` : '';
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Writing · Andile Jaden Mbele</title><link>${origin}/blog/</link><description>Writing on software, infrastructure, and data.</description><language>en</language><atom:link href="${origin}/blog/feed.xml" rel="self" type="application/rss+xml"/>${updated}${body}</channel></rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Writing · Andile Mbele</title><link>${origin}/blog/</link><description>Writing on software, infrastructure, and data.</description><language>en</language><atom:link href="${origin}/blog/feed.xml" rel="self" type="application/rss+xml"/>${updated}${body}</channel></rss>\n`;
 }
