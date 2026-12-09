@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { escapeHTML as e, markdown } from '../dist/blog/markdown.js';
 import { dateLabel } from '../dist/blog/listing.js';
 import { STATUSES, DOMAINS } from '../lib/content.mjs';
-import { block, sectionHeading, callout, prop, props, pageIcon, pageHeader, listView, gallery } from './blocks.mjs';
+import { block, sectionHeading, callout, prop, props, pageHeader, listView, gallery } from './blocks.mjs';
 import { databaseView } from './database.mjs';
 import { socialLinks } from './footer.mjs';
 import { designPage } from './design.mjs';
@@ -136,16 +136,14 @@ export function projectsPage(content, writing) {
   return { path: '/projects/', title: `Projects · ${NAME}`, description: 'Security, data, and AI systems built by Andile Mbele, as a filterable database.', current: '/projects/', main, card: { eyebrow: 'Projects', title: 'Security, data and AI systems' } };
 }
 
-function property(label, value) {
-  return `<div class="property"><dt>${e(label)}</dt><dd>${value || '<span class="empty">Empty</span>'}</dd></div>`;
-}
-
+// Links as buttons; the first is the primary action.
 function projectLinks(links) {
   const labels = { live: 'Website', repo: 'Source', writeup: 'Write-up', caseStudy: 'Case study' };
-  return Object.entries(labels).filter(([key]) => links[key]).map(([key, label]) => {
+  const buttons = Object.entries(labels).filter(([key]) => links[key]).map(([key, label], i) => {
     const external = /^https:/.test(links[key]);
-    return `<a href="${e(links[key])}"${external ? ' target="_blank" rel="noopener"' : ''}>${label}${external ? ' <span aria-hidden="true">↗</span>' : ''}</a>`;
-  }).join('');
+    return `<a class="button${i === 0 ? ' button-primary' : ''}" href="${e(links[key])}"${external ? ' target="_blank" rel="noopener"' : ''}>${label}${external ? ' <span aria-hidden="true">↗</span>' : ''}</a>`;
+  });
+  return buttons.length ? `<p class="actions project-links">${buttons.join('')}</p>` : '';
 }
 
 // The Markdown renderer starts "##" at <h3> for posts; on a project page the sections sit directly under the <h1>.
@@ -155,19 +153,36 @@ export function promoteHeadings(html) {
 
 function projectBody(p) {
   const caseStudy = p.links.caseStudy ? callout({ title: 'Full case study', tone: 'tip', body: `<p>The complete write-up, with architecture and results, is in my writing: <a href="${e(p.links.caseStudy)}">read the ${e(p.title)} case study</a>.</p>` }) : '';
-  if (!p.body && !caseStudy) return callout({ title: 'Write-up in progress', body: '<p>The detailed case study for this project is still being written. The summary and properties above are current.</p>' });
+  if (!p.body && !caseStudy) return callout({ title: 'Write-up in progress', body: '<p>The detailed case study for this project is still being written. The summary and facts above are current.</p>' });
   return `${p.body ? `<div class="prose" data-copy-code>${promoteHeadings(markdown(p.body))}</div>` : ''}${caseStudy}`;
 }
 
+// Key facts as tiles; a fact the project does not have is left out rather than shown empty.
+function projectFacts(p) {
+  const facts = [['Status', p.status ? e(p.status) : ''], ['Domain', e(p.domain)], ['Role', e(p.role ?? '')], ['Year', p.year ? e(String(p.year)) : ''], ['Stack', e(p.stack.join(', '))]];
+  const tiles = facts.filter(([, value]) => value).map(([label, value]) => `<div${label === 'Stack' ? ' class="fact-wide"' : ''}><dt>${label}</dt><dd>${value}</dd></div>`);
+  return `<dl class="project-facts">${tiles.join('')}</dl>`;
+}
+
+function projectPager(projects, index) {
+  const card = (p, label) => `<a class="pager-card" href="/projects/${p.slug}/">${p.art ? `<canvas class="card-art js-only" data-art="${e(p.art)}" aria-hidden="true"></canvas>` : ''}<span class="pager-label">${label}</span><span class="pager-title">${e(p.title)}</span></a>`;
+  const previous = projects[(index - 1 + projects.length) % projects.length];
+  const next = projects[(index + 1) % projects.length];
+  return `<nav class="pager" aria-label="More projects">${card(previous, 'Previous')}${card(next, 'Next')}</nav>`;
+}
+
+/**
+ * A project page: title and summary, the project's drawn image as a banner (by /site.js), its facts as tiles, the
+ * write-up with numbered sections, and the neighbouring projects.
+ */
 export function projectPage({ projects }, index) {
   const p = projects[index];
   assert.ok(p, 'projectPage: no project at index ' + index);
-  const properties = `<dl class="properties">${property('Status', prop(p.status))}${property('Domain', prop(p.domain))}${property('Stack', props(p.stack))}${property('Role', e(p.role ?? ''))}${property('Year', p.year ? String(p.year) : '')}${property('Links', projectLinks(p.links))}</dl>`;
-  const previous = projects[(index - 1 + projects.length) % projects.length];
-  const next = projects[(index + 1) % projects.length];
-  const pager = `<nav class="pager" aria-label="More projects"><a href="/projects/${previous.slug}/"><span>Previous</span>${e(previous.title)}</a><a href="/projects/${next.slug}/"><span>Next</span>${e(next.title)}</a></nav>`;
-  const main = `<article class="notion-page"><div class="page-body">${pageIcon(p.icon, 'large')}<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/projects/">Projects</a><span aria-hidden="true">/</span><span aria-current="page">${e(p.title)}</span></nav><h1 class="page-title">${e(p.title)}</h1>${properties}<p class="lead">${e(p.summary)}</p>${projectBody(p)}${pager}</div></article>`;
-  return { path: `/projects/${p.slug}/`, title: `${p.title} · ${NAME}`, description: p.summary, current: '/projects/', main, mainClass: 'page-wide', card: { eyebrow: `Project · ${p.domain}`, title: p.title } };
+  const breadcrumb = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/projects/">Projects</a><span aria-hidden="true">/</span><span aria-current="page">${e(p.title)}</span></nav>`;
+  const head = `<header class="project-head">${breadcrumb}<h1 class="project-title">${e(p.title)}</h1><p class="project-lead">${e(p.summary)}</p>${projectLinks(p.links)}</header>`;
+  const banner = p.art ? `<figure class="project-art js-only"><canvas data-art="${e(p.art)}" aria-hidden="true"></canvas></figure>` : '';
+  const main = `<article class="project">${head}${banner}${projectFacts(p)}<div class="project-body">${projectBody(p)}</div>${projectPager(projects, index)}</article>`;
+  return { path: `/projects/${p.slug}/`, title: `${p.title} · ${NAME}`, description: p.summary, current: '/projects/', main, mainClass: 'page-wide page-project', card: { eyebrow: `Project · ${p.domain}`, title: p.title } };
 }
 
 function nowSection(title, items) {
