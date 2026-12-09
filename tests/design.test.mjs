@@ -4,8 +4,8 @@ import {readFile} from 'node:fs/promises';
 
 // The design rules: the system San Francisco stack in Regular and Semibold, five sizes with their own tracking,
 // no CSS motion, no borders in palette colours, no em dashes, and no line art in the markup.
-// The exceptions are the footer's mission canvas, which moves only while on screen, and the role-card dissolve,
-// which runs only on hover. Neither moves for reduced motion.
+// The exceptions are the footer's mission canvas, which moves only while on screen, and the card-image dissolve,
+// which runs only on hover or focus. Neither moves for reduced motion.
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 const SHEETS=['out/styles.css','out/blog/blog.css'];
 const PAGES=['index.html','projects/index.html','projects/hawkeye/index.html','now/index.html','about/index.html','resume/index.html','contact/index.html','404.html'];
@@ -18,12 +18,12 @@ test('nothing animates in CSS',async()=>{
  }
 });
 
-test('the footer canvas and the role-card dissolve are the only motion, and both honour reduced motion',async()=>{
+test('the footer canvas and the card-image dissolve are the only motion, and both honour reduced motion',async()=>{
  const orbit=await read('src/client/orbit.js');
  assert.match(orbit,/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
  assert.match(orbit,/IntersectionObserver/,'the scene must stop when off screen');
  assert.match(orbit,/visibilitychange/,'the scene must stop in hidden tabs');
- const art=await read('src/client/role-art.js');
+ const art=await read('src/client/art.js');
  assert.match(art,/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
  assert.match(art,/frame = moving \? requestAnimationFrame\(tick\) : 0/,'the dissolve stops once every card settles');
  for(const dir of ['src/client/main.js','src/client/menu.js','src/client/database.js','src/client/actions.js'])assert.doesNotMatch(await read(dir),/requestAnimationFrame/,dir);

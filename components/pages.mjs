@@ -86,7 +86,7 @@ function shippingLog({ shipped }, { posts, prerendered, today }) {
 }
 
 function projectCard(p) {
-  return { title: p.title, href: `/projects/${p.slug}/`, icon: p.icon, summary: p.summary, tags: [p.domain, ...p.stack], group: p.status, props: props([p.status, p.domain]), cells: { status: prop(p.status), domain: prop(p.domain), stack: props(p.stack), role: e(p.role ?? ''), year: p.year ? String(p.year) : '' } };
+  return { title: p.title, href: `/projects/${p.slug}/`, icon: p.icon, art: p.art, summary: p.summary, tags: [p.domain, ...p.stack], group: p.status, props: props([p.status, p.domain]), cells: { status: prop(p.status), domain: prop(p.domain), stack: props(p.stack), role: e(p.role ?? ''), year: p.year ? String(p.year) : '' } };
 }
 
 function hero(site) {
@@ -98,7 +98,7 @@ function hero(site) {
 
 export function openToBlock(site, { id = 'open-to', heading = 'Roles I am open to', more = { href: '/contact/', label: 'Get in touch' }, art = false } = {}) {
   // The image is drawn by /site.js from the motif named in content; without JavaScript the card has no image.
-  const image = (r) => (art ? `<canvas class="role-art js-only" data-role-art="${e(r.art)}" aria-hidden="true"></canvas>` : '');
+  const image = (r) => (art ? `<canvas class="role-art js-only" data-art="${e(r.art)}" aria-hidden="true"></canvas>` : '');
   const cards = site.openTo.map((r) => `<li class="role-card">${image(r)}<h3>${e(r.title)}</h3><p class="role-focus">${e(r.focus)}</p><p class="role-evidence">${e(r.evidence)}</p></li>`).join('');
   return block(sectionHeading(heading, { id, more }) + `<ul class="roles">${cards}</ul>`, { className: 'section' });
 }

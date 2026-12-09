@@ -77,10 +77,13 @@ export function listView(items) {
 }
 
 /**
- * Gallery card for a database item. `item.props` is HTML from the property helpers.
+ * Gallery card for a database item. `item.props` is HTML from the property helpers. A card with `item.art` shows that
+ * drawn image (by /site.js) in place of its icon; `art: false` keeps the icon, as on narrow board cards.
  */
-export function galleryCard(item) {
-  const inner = `${item.icon ? pageIcon(item.icon, 'card') : ''}<span class="card-title">${e(item.title)}</span><span class="card-summary">${e(item.summary)}</span><span class="card-props">${item.props}</span>`;
+export function galleryCard(item, { art = true } = {}) {
+  const image = art && item.art ? `<canvas class="card-art js-only" data-art="${e(item.art)}" aria-hidden="true"></canvas>` : '';
+  const icon = item.icon && !image ? pageIcon(item.icon, 'card') : '';
+  const inner = `${image}${icon}<span class="card-title">${e(item.title)}</span><span class="card-summary">${e(item.summary)}</span><span class="card-props">${item.props}</span>`;
   if (!item.href) return `<div class="card card-static">${inner}</div>`;
   const external = /^https:/.test(item.href);
   return `<a class="card" href="${e(item.href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>`;

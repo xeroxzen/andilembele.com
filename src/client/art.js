@@ -1,5 +1,6 @@
-// Role-card images. At rest each card shows its image's key lines in the muted shade; hovering dissolves the full
-// image in, cell by cell in a seeded random order. Touch screens, which cannot hover, show the full image, and
+// Card images (motifs.js). Each card shows its image's rest state; hovering or focusing the card dissolves the full
+// image in, cell by cell in a seeded random order. Role cards rest on their key lines; project cards rest on the full
+// picture and gain a highlight. Touch screens, which cannot hover, show the full image, and
 // reduced motion swaps it in without the dissolve.
 import { hash } from './dither.js';
 import { ACCENT, EMPTY, INK, MUTED, renderMotif } from './motifs.js';
@@ -15,7 +16,7 @@ function readColours(element, ctx) {
     return ctx.fillStyle;
   };
   const hexes = { [MUTED]: read('--text-muted'), [INK]: read('--text'), [ACCENT]: read('--accent') };
-  if (!Object.values(hexes).every((c) => /^#[0-9a-f]{6}$/i.test(c))) throw new Error('role-art: palette tokens did not resolve to colours');
+  if (!Object.values(hexes).every((c) => /^#[0-9a-f]{6}$/i.test(c))) throw new Error('art: palette tokens did not resolve to colours');
   const rgb = {};
   for (const [key, hex] of Object.entries(hexes)) rgb[key] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return rgb;
@@ -28,20 +29,21 @@ export function revealOrder(w, h) {
   return order;
 }
 
-/** The colour index shown for a cell at reveal progress `t` in [0, 1]: muted if it is a key line, then its colour. */
-export function shownCell(final, outline, order, t) {
-  if (order < t) return final;
-  return outline ? MUTED : EMPTY;
+/** The colour index shown for a cell at reveal progress `t` in [0, 1]: its rest colour until its turn, then its final one. */
+export function shownCell(final, rest, order, t) {
+  return order < t ? final : rest;
 }
 
 function createCard(canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  return { canvas, ctx, name: canvas.dataset.roleArt, t: 0, target: 0, w: 0, h: 0, cells: null, ghost: null, order: null, image: null, colours: null };
+  return { canvas, ctx, name: canvas.dataset.art, host: canvas.parentElement, t: 0, target: 0, w: 0, h: 0, cells: null, rest: null, order: null, image: null, colours: null };
 }
 
 function layout(card) {
-  const width = card.canvas.parentElement.clientWidth;
+  // A card in a hidden view has no width yet; it is laid out when the view shows and the observer fires.
+  const width = card.host.clientWidth;
+  if (width === 0) return;
   const w = Math.max(8, Math.floor(width / CELL));
   const h = Math.max(8, Math.round(card.canvas.clientHeight / CELL));
   if (w === card.w && h === card.h) return;
@@ -52,10 +54,10 @@ function layout(card) {
 }
 
 function draw(card) {
-  const { cells, ghost, order, image, colours, t } = card;
+  const { cells, rest, order, image, colours, t } = card;
   if (!cells || !colours) return;
   for (let k = 0; k < cells.length; k += 1) {
-    const shown = shownCell(cells[k], ghost[k], order[k], t);
+    const shown = shownCell(cells[k], rest[k], order[k], t);
     if (shown === EMPTY) { image.data[k * 4 + 3] = 0; continue; }
     image.data.set(colours[shown], k * 4);
     image.data[k * 4 + 3] = 255;
@@ -63,9 +65,9 @@ function draw(card) {
   card.ctx.putImageData(image, 0, 0);
 }
 
-/** Start every role-card image under `root`. */
-export function startRoleArt(root) {
-  const cards = [...root.querySelectorAll('canvas[data-role-art]')].map(createCard).filter(Boolean);
+/** Start every card image under `root`. */
+export function startArt(root) {
+  const cards = [...root.querySelectorAll('canvas[data-art]')].map(createCard).filter(Boolean);
   if (!cards.length) return;
   const hover = window.matchMedia('(hover: hover)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -98,12 +100,15 @@ export function startRoleArt(root) {
     for (const card of cards) { layout(card); aim(card, card.target); draw(card); }
   };
 
+  const resized = new ResizeObserver(refresh);
   for (const card of cards) {
-    const host = card.canvas.parentElement;
-    host.addEventListener('pointerenter', () => aim(card, 1));
-    host.addEventListener('pointerleave', () => aim(card, 0));
+    card.host.addEventListener('pointerenter', () => aim(card, 1));
+    card.host.addEventListener('pointerleave', () => aim(card, 0));
+    // Project cards are links, so keyboard focus shows the highlight too.
+    card.host.addEventListener('focusin', () => aim(card, 1));
+    card.host.addEventListener('focusout', () => aim(card, 0));
+    resized.observe(card.host);
   }
-  new ResizeObserver(refresh).observe(cards[0].canvas.parentElement.parentElement);
   new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour);
   hover.addEventListener('change', refresh);

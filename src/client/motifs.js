@@ -1,6 +1,7 @@
-// The role-card images, drawn from code. Each motif paints intensities into a grid of cells; `renderMotif` dithers
-// them into colour indices: 0 empty, 1 muted, 2 ink, 3 accent, plus the key lines shown at rest. Coordinates are in units of the grid's height, so
-// y runs 0 to 1 and x runs 0 to the aspect ratio. Everything is seeded, so an image is the same on every visit.
+// Card images, drawn from code. Each motif paints intensities into a grid of cells, in two layers: what shows at rest
+// and what hover adds. `renderMotif` turns them into colour indices: 0 empty, 1 muted, 2 ink, 3 accent. Coordinates
+// are in units of the grid's height, so y runs 0 to 1 and x runs 0 to the aspect ratio. Everything is seeded, so an
+// image is the same on every visit.
 import { ditherLevel, noise } from './dither.js';
 
 export const EMPTY = 0;
@@ -26,7 +27,14 @@ const smoothstep = (a, b, x) => {
 
 function makeBuffer(w, h) {
   if (!(Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0 && w * h <= MAX_CELLS)) throw new RangeError(`motif: bad grid ${w}x${h}`);
-  return { w, h, aspect: w / h, value: new Float32Array(w * h), accent: new Uint8Array(w * h) };
+  const layer = () => ({ value: new Float32Array(w * h), accent: new Uint8Array(w * h) });
+  const base = layer();
+  return { w, h, aspect: w / h, base, hover: layer(), ...base };
+}
+
+// Painting after `onHover(b)` goes into the hover layer: cells that appear, or change colour, only on hover.
+function onHover(b) {
+  Object.assign(b, b.hover);
 }
 
 function setCell(b, i, j, value, accent) {
@@ -209,25 +217,130 @@ function founding(b) {
   for (const y of [0.28, 0.54]) line(b, cx + half, y, tower - 0.03, y, FULL);
 }
 
-export const MOTIFS = { software, data, devops, threat, ai, founding };
-export const MOTIF_NAMES = Object.keys(MOTIFS);
+function frame(b, x, y, size, value, accent = false) {
+  const [i0, j0] = [Math.round(x * b.h - size / 2), Math.round(y * b.h - size / 2)];
+  for (let n = 0; n < size; n += 1) {
+    for (const [i, j] of [[i0 + n, j0], [i0 + n, j0 + size - 1], [i0, j0 + n], [i0 + size - 1, j0 + n]]) setCell(b, i, j, value, accent);
+  }
+}
+
+// EchoFind: a voice note's waveform over a timeline. Hover finds a phrase: the match turns accent, the playhead jumps to it.
+function echofind(b) {
+  const [left, right] = [0.06 * b.aspect, 0.94 * b.aspect];
+  const [from, to] = [left + 0.56 * (right - left), left + 0.7 * (right - left)];
+  const bars = [];
+  for (let i = Math.floor(left * b.h); i <= right * b.h; i += 2) {
+    const x = (i + 0.5) / b.h;
+    const amp = 0.03 + 0.24 * noise(x * 2.4, 0.5, 2) ** 1.4 + 0.16 * noise(x * 16, 1.5, 4) ** 2;
+    bars.push([i, x, amp]);
+    for (let j = Math.round((0.48 - amp) * b.h); j <= Math.round((0.48 + amp) * b.h); j += 1) setCell(b, i, j, MID);
+  }
+  for (let t = 0; t <= 1; t += 0.125) line(b, left + t * (right - left), 0.88, left + t * (right - left), 0.92, FULL);
+  line(b, left, 0.9, right, 0.9, MID);
+  onHover(b);
+  for (const [i, x, amp] of bars) {
+    if (x < from || x > to) continue;
+    for (let j = Math.round((0.48 - amp) * b.h); j <= Math.round((0.48 + amp) * b.h); j += 1) setCell(b, i, j, FULL, true);
+  }
+  line(b, from, 0.06, from, 0.9, FULL);
+  rect(b, from, 0.06, 5, FULL);
+}
+
+// VAIP / NetScout-RS: a subnet of hosts. Hover runs the scan: hosts it has passed turn ink, open ports show, one is flagged.
+function netscout(b) {
+  const columns = Math.max(6, Math.floor((0.88 * b.aspect) / 0.16));
+  const step = (0.88 * b.aspect) / columns;
+  const scan = 0.06 * b.aspect + step * Math.floor(columns * 0.62) + step / 2;
+  const random = seeded(23);
+  const hosts = [];
+  for (let row = 0; row < 4; row += 1) {
+    for (let col = 0; col < columns; col += 1) hosts.push([0.06 * b.aspect + step * (col + 0.5), 0.2 + row * 0.2, random()]);
+  }
+  for (const [x, y] of hosts) frame(b, x, y, 7, MID);
+  onHover(b);
+  line(b, scan, 0.06, scan, 0.94, FULL);
+  for (const [x, y, roll] of hosts) {
+    if (x > scan) continue;
+    frame(b, x, y, 7, FULL);
+    if (roll > 0.62) rect(b, x, y, 3, FULL);
+  }
+  const flagged = hosts.filter(([x, , roll]) => x < scan && roll > 0.62).at(-1);
+  if (flagged) rect(b, flagged[0], flagged[1], 7, FULL, true);
+}
+
+// Ferrite: a fingerprint, for the biometric devices it drives. Hover scans it: a frame closes in and the match point lights.
+function ferrite(b) {
+  const [cx, cy, rx, ry] = [b.aspect / 2, 0.5, 0.34, 0.45];
+  paint(b, (x, y) => {
+    const [u, v] = [(x - cx) / rx, (y - cy) / ry];
+    const r = Math.hypot(u, v * (1 + 0.15 * u));
+    if (r > 1) return 0;
+    const ridge = (r * 5 + 0.3 * noise(x * 5, y * 5, 3) + 0.08 * Math.atan2(v, u)) % 1;
+    return ridge < 0.2 ? MID : 0;
+  });
+  onHover(b);
+  const [fx, fy, half] = [cx + 0.06, cy - 0.04, 0.2];
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    line(b, fx + sx * half, fy + sy * half, fx + sx * (half - 0.07), fy + sy * half, FULL);
+    line(b, fx + sx * half, fy + sy * half, fx + sx * half, fy + sy * (half - 0.07), FULL);
+  }
+  rect(b, fx, fy, 5, FULL, true);
+}
+
+// TraceGraph: events in a causal graph, each chain sealed into a ledger block. Hover traces one incident to its record.
+function tracegraph(b) {
+  // Blocks are sized and spaced in height units, so they keep their gaps on narrow cards; the graph fills what is left.
+  const size = Math.max(7, Math.round(b.h * 0.2) | 1);
+  const blocks = [0, 1, 2].map((k) => [0.94 * b.aspect - size / b.h / 2 - (2 - k) * 0.34, 0.5]);
+  const [left, right] = [0.06 * b.aspect, blocks[0][0] - size / b.h / 2 - 0.22];
+  const graph = [[[0, 0.28], [0, 0.72]], [[0.5, 0.18], [0.5, 0.5], [0.5, 0.82]], [[1, 0.34], [1, 0.66]]];
+  const at = ([f, y]) => [left + f * (right - left), y];
+  const edges = [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 2], [1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 2, 1]];
+  for (const [layer, a, c] of edges) line(b, ...at(graph[layer][a]), ...at(graph[layer + 1][c]), MID);
+  for (const [x, y] of graph[2].map(at)) line(b, x, y, blocks[0][0], 0.5, MID);
+  for (let k = 0; k < blocks.length - 1; k += 1) line(b, blocks[k][0], 0.5, blocks[k + 1][0], 0.5, FULL);
+  for (const [x, y] of blocks) frame(b, x, y, size, FULL);
+  for (const column of graph) for (const point of column) rect(b, ...at(point), 5, FULL);
+  onHover(b);
+  const path = [graph[0][1], graph[1][1], graph[2][0]].map(at);
+  for (let k = 0; k < path.length - 1; k += 1) line(b, ...path[k], ...path[k + 1], FULL, true);
+  line(b, ...path.at(-1), blocks[0][0], 0.5, FULL, true);
+  for (const point of path) rect(b, ...point, 5, FULL, true);
+  rect(b, ...blocks[0], size - 6, FULL, true);
+}
+
+// Role images show their key lines at rest; project images show in full at rest and add a highlight on hover.
+const ROLES = { software, data, devops, threat, ai, founding };
+const PROJECTS = { echofind, netscout, ferrite, tracegraph };
+export const ROLE_MOTIFS = Object.keys(ROLES);
+export const PROJECT_MOTIFS = Object.keys(PROJECTS);
+export const MOTIF_NAMES = [...ROLE_MOTIFS, ...PROJECT_MOTIFS];
+
+function colourAt(layer, k, i, j) {
+  return layer.accent[k] ? ACCENT : [EMPTY, MUTED, INK][ditherLevel(layer.value[k], 3, i, j)];
+}
 
 /**
- * The image for motif `name` on a w x h grid. `cells` holds a colour index per cell; `ghost` marks the key lines
- * (the ink and accent cells), which cards show in the muted shade at rest. Muted fills and detail arrive on hover.
+ * The image for motif `name` on a w x h grid: `cells` is the full image (one colour index per cell) and `rest` is
+ * what shows before hover. For a role, rest is the key lines (ink and accent) in the muted shade; for a project,
+ * rest is the base layer as drawn, and hover adds the highlight layer.
  */
 export function renderMotif(name, w, h) {
-  const motif = MOTIFS[name];
-  if (!motif) throw new Error('renderMotif: unknown motif ' + name);
+  const role = Object.hasOwn(ROLES, name);
+  const draw = role ? ROLES[name] : PROJECTS[name];
+  if (!draw || (!role && !Object.hasOwn(PROJECTS, name))) throw new Error('renderMotif: unknown motif ' + name);
   const b = makeBuffer(w, h);
-  motif(b);
+  draw(b);
+  const merged = { value: b.base.value.map((v, k) => Math.max(v, b.hover.value[k])), accent: b.base.accent.map((a, k) => a | b.hover.accent[k]) };
   const cells = new Uint8Array(w * h);
+  const rest = new Uint8Array(w * h);
   for (let j = 0; j < h; j += 1) {
     for (let i = 0; i < w; i += 1) {
       const k = j * w + i;
-      cells[k] = b.accent[k] ? ACCENT : [EMPTY, MUTED, INK][ditherLevel(b.value[k], 3, i, j)];
+      cells[k] = colourAt(merged, k, i, j);
+      if (role) rest[k] = cells[k] === INK || cells[k] === ACCENT ? MUTED : EMPTY;
+      else rest[k] = colourAt(b.base, k, i, j);
     }
   }
-  const ghost = cells.map((c) => (c === INK || c === ACCENT ? 1 : 0));
-  return { cells, ghost };
+  return { cells, rest };
 }
