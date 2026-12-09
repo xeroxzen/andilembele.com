@@ -11,8 +11,8 @@ const tokenBlock = (opener) => {
   return styles.slice(start, styles.indexOf('}', start));
 };
 
-test('two colours and three shades, swapped in dark mode', () => {
-  assert.deepEqual(TOKEN_NAMES, ['bg', 'text', 'text-muted', 'surface', 'border']);
+test('two colours, three shades, and one accent; the colours swap in dark mode', () => {
+  assert.deepEqual(TOKEN_NAMES, ['bg', 'text', 'text-muted', 'surface', 'border', 'accent', 'accent-text', 'on-accent']);
   assert.equal(PALETTE.light.bg, PALETTE.dark.text);
   assert.equal(PALETTE.light.text, PALETTE.dark.bg);
 });

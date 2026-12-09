@@ -194,9 +194,9 @@ function drawOrbits(scene, state, camera) {
   // Periapsis sits at the burn for the climb and opposite it for the descent.
   const from = state.leg.M0 === 0 ? 0 : Math.PI;
   const omega = state.burnAngle - from;
-  strokePath(ctx, camera, orbitPoints(transfer.a, transfer.e, omega, from, from + Math.PI), { colour: colours.text, dash: [2, 5], alpha: 0.85 });
-  marker(ctx, camera, toWorld(r1, omega), 'Pe', colours.text);
-  marker(ctx, camera, toWorld(r2, omega + Math.PI), 'Ap', colours.text);
+  strokePath(ctx, camera, orbitPoints(transfer.a, transfer.e, omega, from, from + Math.PI), { colour: colours.accent, dash: [2, 5], alpha: 0.85 });
+  marker(ctx, camera, toWorld(r1, omega), 'Pe', colours.accent);
+  marker(ctx, camera, toWorld(r2, omega + Math.PI), 'Ap', colours.accent);
 }
 
 function drawCraft(scene, state, camera) {
@@ -204,7 +204,7 @@ function drawCraft(scene, state, camera) {
   const here = toWorld(state.r, state.angle);
   if (scene.moving) trail.push(here);
   if (trail.length > TRAIL) trail.shift();
-  ctx.strokeStyle = colours.text;
+  ctx.strokeStyle = colours.accent;
   ctx.lineWidth = 1.5;
   for (let i = 1; i < trail.length; i += 1) {
     const a = camera.view(trail[i - 1]);
@@ -222,11 +222,11 @@ function drawCraft(scene, state, camera) {
     ctx.globalAlpha = 1 - t;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(x, y, 4 + t * 30, 0, 2 * Math.PI); ctx.stroke();
-    ctx.fillStyle = colours.text;
+    ctx.fillStyle = colours.accent;
     ctx.fillText(`Burn, Δv ${state.leg.burn.toFixed(2)} km/s`, x + 12, y + 20);
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = colours.text;
+  ctx.fillStyle = colours.accent;
   ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 5);
 }
 
@@ -274,7 +274,7 @@ function readColours(root, ctx) {
     return ctx.fillStyle;
   };
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const colours = { bg: read('--bg'), text: read('--text'), muted: read('--text-muted'), surface: read('--surface') };
+  const colours = { bg: read('--bg'), text: read('--text'), muted: read('--text-muted'), surface: read('--surface'), accent: read('--accent') };
   if (!Object.values(colours).every((c) => /^#[0-9a-f]{6}$/i.test(c))) throw new Error('orbit: footer palette tokens did not resolve to colours');
   return { colours, levels: [rgb(colours.bg), rgb(colours.surface), rgb(colours.text)] };
 }
